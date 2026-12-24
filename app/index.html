@@ -88,9 +88,9 @@ const LOOKS=[['#e2543b',0],['#4f8fd0',1],['#f0c23c',2],['#e88bb0',3],['#8d6fd1',
 /* 술병 스프라이트. Scale2x를 두 번 거친 뒤 회전 샘플링해 기울여도 픽셀이 뭉개지지 않는다 */
 // 위에서 아래로 한 줄씩 읽는 반폭(픽셀). 바닥은 회전축 아래 14px에 맞춘다.
 const profiles={
-  소주:'332222233456777777777777777776',
+  소주:'2222222222233455666666666666666666665',
   와인:'22211111111111234566666666666666666666665',
-  맥주:'332222222233334445556667777777777777776',
+  맥주:'22222222222333445666666666666666666666666665',
   사케:'5543322234567788999999988877655'
 };
 function makeBottle(dot,kind){
@@ -110,12 +110,12 @@ function makeBottle(dot,kind){
       switch(kind.name){
         case '소주': {
           if(y===3||y===5)k=g[x<0?4:1];
-          if(y>=14&&y<=24&&a<r){
+          if(y>=19&&y<=29&&a<r){
             k=x>4?shadow:paper;
-            const q=y-18;
+            const q=y-23;
             if(x*x+q*q<=10&&(x-1.6)**2+(q+1.25)**2>6)k=dt;
-            if(y===22&&a<=4)k=g[1];
-            if(y===23&&a<=2)k=g[3];
+            if(y===27&&a<=4)k=g[1];
+            if(y===28&&a<=2)k=g[3];
           }
           break;
         }
@@ -160,7 +160,7 @@ function makeBottle(dot,kind){
     a=b;aw*=2;ah*=2}
   return{a,aw,ah,pal,pivot:h-15,radius:Math.max(16,h-14)}}
 const bottles=DRINKS.map(kind=>({mine:makeBottle(hex('#d9542b'),kind),theirs:LOOKS.map(l=>makeBottle(l.c,kind))}));
-const pivot=()=>bottles[drinkIndex].mine.pivot;
+const pivot=()=>spatial?shapes[drinkIndex].at(-1)[0]-15:bottles[drinkIndex].mine.pivot;
 const angle=deg=>Math.round(deg/4)*4*Math.PI/180;
 function drawBottle(sp,px,py,deg,diss=1){
   const r=angle(deg),c=Math.cos(r),s=Math.sin(r);
@@ -178,6 +178,7 @@ let skew=0;const now=()=>Date.now()+skew;
 const me={text:sv.text||'',at:sv.at||0,got:sv.got||0,lvl:sv.got?.92:0,slosh:0,glow:sv.got?1:0,lift:0};
 /* 창을 닫아둔 사이에도 누군가 들어줬다면, 다시 열었을 때 잔은 이미 차 있다 */
 const COOLDOWN=30*60*1000;
+let spatial=sv.spatial!==false;
 let postedAt=sv.postedAt||me.at,drinkIndex=DRINKS[sv.drinkIndex]?Number(sv.drinkIndex):0;
 const remaining=()=>Math.max(0,postedAt+COOLDOWN-now());
 const cooldownText=()=>Math.ceil(remaining()/60000)+'분 뒤에 새 한마디를 남길 수 있어요';
@@ -212,7 +213,7 @@ if(sv.guests?.length)people=sv.guests.map(([i,text])=>guest(LOOKS[i],text));
 if(now()-roundStart>=COOLDOWN)nextRound();
 else if(!people.length)freshPeople();
 let seats=[],open=false,ext=0,EXT=0,dir=-1,flip=0,lastTouch=performance.now();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drinkIndex,S,pos,
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drinkIndex,spatial,S,pos,
   roundStart:roundStart-skew,pouredTexts:[...pouredTexts],
   guests:people.filter(p=>!p.gone).map(p=>[LOOKS.indexOf(p.look),p.text])}))}catch{}};
 const vv=()=>{const v=visualViewport;return{w:innerWidth,h:v?Math.min(innerHeight,v.height+v.offsetTop):innerHeight}};
@@ -227,7 +228,7 @@ let visit=null,queue=[],drops=[],sparks=[],T=0;
 const streams={mine:{on:false,head:0,tail:0},visit:{on:false,head:0,tail:0}};
 const TILT=112,glassTop=(g,y)=>y-14;
 const pose=(gx,gy,s)=>{const r=-s*TILT*Math.PI/180;return{x:gx-pivot()*Math.sin(r),y:gy-14-8+pivot()*Math.cos(r)+0,a:-s*TILT}};
-const surfY=(g,y)=>y-2-g.lvl*9.5;
+const surfY=(g,y)=>spatial?y-(drinkIndex===1?6.5:1.7)-g.lvl*(drinkIndex===1?7.9:shapes[4+drinkIndex].at(-1)[0]-3.15):y-2-g.lvl*9.5;
 
 function stream(st,on,x,y0,y1,dt){
   if(on){if(!st.on){st.on=true;st.head=y0;st.tail=y0;st.v=20}st.v+=420*dt;st.head=Math.min(y1,st.head+st.v*dt);st.tail=y0;st.x=x;st.end=y1}
@@ -304,7 +305,198 @@ function stepDrink(dt){for(const[g,d]of drinking){d.t+=dt;const t=d.t/1.15;g.lif
   g.lvl=d.l*(1-clamp((t-.28)/.42,0,1));if(t>=1){g.lift=g.lvl=g.glow=0;drinking.delete(g);d.then?.()}}}
 
 /* ───────── 그리기 ───────── */
+// 회전체의 높이와 반지름. 입구부터 바닥까지 같은 축을 공유한다.
+const shapes=[
+ [[0,2.36],[.4,2.52],[1,2.52],[1.2,2.25],[2,2.25],[2.2,2.56],[2.7,2.56],[3,2.21],[10.9,2.85],[11.7,3.14],[14.2,5.12],[15,5.53],[16,5.7],[34.5,5.7],[35.5,5.46],[36,4.8]],
+ [[0,2],[.4,2.18],[1.3,2.18],[1.8,1.8],[13,1.9],[14,2.2],[16,5.15],[17,5.8],[18,6],[39,6],[40,5.6]],
+ [[0,2.3],[.5,2.52],[1,2.52],[1.5,2.16],[2.6,2.5],[3.2,2.14],[11.2,2.85],[12,3.16],[14.4,5],[15.3,5.41],[16.2,5.5],[41.8,5.5],[42.6,5.3],[43,4.76]],
+ [[0,4.6],[.65,4.85],[1.4,4.6],[3,3.2],[4.4,2.7],[6.7,2.8],[8.2,3.5],[12,6.9],[14.7,8.4],[17,8.9],[20,9],[23,8.65],[26,7.6],[28,6.1],[29,5.4],[30,5.4]],
+ [[0,5.92],[.45,5.95],[12.9,4.86],[13.8,4.54],[14,4.2]],
+ [[0,4.75],[3,5.75],[5.2,6],[6.7,5.7],[8,4.5],[9,2.2],[9.6,.7],[13.8,.6],[14.3,1.15],[14.85,4.55],[15.3,4.55]],
+ [[0,5.6],[.6,5.7],[14.4,5.5],[15,5.1]],
+ [[0,5.45],[.6,5.45],[7.5,4.7],[10.8,3.95],[12,3.3],[12.9,3.3]]
+];
+const paints=[[98,189,54],[92,21,43],[85,36,11],[252,240,212]];
+const drinks=[[165,225,251],[161,14,54],[249,157,22],[209,237,254]];
+// 직교 투영 광선과 원뿔대의 교점을 구해 가장 가까운 표면을 그린다.
+function lathe(id,turn,fill,scale){
+  const rows=shapes[id],h=rows.at(-1)[0],w=20*scale,height=(h+6)*scale;
+  const pixels=new Uint8ClampedArray(w*Math.ceil(height)*4);
+  const pitch=.266*Math.cos(turn),sn=Math.sin(turn),cs=Math.cos(turn);
+  const cup=id>=4,kind=id%4,ceramic=kind===3;
+  const surface=h-(id===5?6.5:1.7)-fill*(id===5?7.9:h-3.15);
+  const bands=rows.slice(1).map(([b,rb],j)=>{
+    const [a,ra]=rows[j],slope=(rb-ra)/(b-a);
+    return {a,b,ra,slope,min:a-.27*ra,max:b+.27*rb,n:1/Math.hypot(1,slope)}
+  });
+  for(let j=0;j<Math.ceil(height);j++){
+    const y=(j+.5)/scale-3,active=bands.filter(b=>y>=b.min&&y<=b.max);
+    for(let i=0;i<w;i++){
+      const x=(i+.5)/scale-10;
+      let z=-100,t=0,nx=0,ny=0,nz=0;
+      for(const b of active){
+        const r=b.ra+(y-b.a)*b.slope,m=pitch*b.slope,A=1-m*m;
+        const d=r*r-A*x*x;if(d<0)continue;
+        const root=Math.sqrt(d);
+        for(let sign=1;sign>=-1;sign-=2){
+          const u=Math.abs(A)<1e-7?(r*r-x*x)/(2*r*m):(-r*m+sign*root)/A,at=y-u*pitch;
+          if(at<b.a||at>b.b||u<=z)continue;
+          z=u;t=at;const k=b.n/Math.hypot(x,z);
+          nx=x*k;ny=-b.slope*b.n;nz=z*k;
+        }
+      }
+      const cap=pitch>0?0:h,rad=cap?rows.at(-1)[1]:rows[0][1];
+      const depth=(y-cap)/pitch,dist=Math.hypot(x,depth);
+      let rgb,alpha=1,light=1,glint=0;
+      if(dist<=rad&&depth>z){
+        const edge=dist>rad-(ceramic?.7:.54);
+        if(edge)rgb=ceramic?[249,240,209]:[237,251,255];
+        else if(cup){
+          rgb=ceramic?[155,174,199]:[172,202,216];alpha=ceramic?1:.29;
+          if(fill&&y>=surface-Math.abs(pitch)*rad){rgb=id===6?[255,241,206]:drinks[kind];alpha=.95}
+        }else rgb=cap?paints[kind]:ceramic?[93,98,120]:[34,28,23];
+      }else if(z>-90){
+        const X=nx*cs-ny*sn,Y=nx*sn+ny*cs;
+        const diffuse=Math.max(0,-.52*X-.64*Y+.52*nz);
+        const fresnel=(1-Math.abs(nz))**3;
+        const strip=Math.exp(-((X+.59)**2)*165)*Math.max(0,nz);
+        glint=strip*.78+Math.exp(-((X-.82)**2)*310)*.41+fresnel*.34;
+        glint+=Math.max(0,-.38*X-.4*Y+.833*nz)**75;
+        light=.33+.86*diffuse+.32*Math.max(0,nz);
+        rgb=paints[kind];
+        if(ceramic){
+          light=.57+.62*diffuse+.09*nz;glint*=.4;
+          if(id===7?(t<.7||Math.abs(t-2)<.35||t>11.7):(t<1||Math.abs(t-12)<.38||Math.abs(t-26)<.56||t>29))rgb=[28,66,140];
+          if(id===3&&x*x+(t-19)**2<13)rgb=[196,54,37];
+        }else if(cup){
+          const thick=t>h-1.5||t<.45||id===5&&t>9;
+          alpha=thick?.76:.16+fresnel*.68;
+          rgb=[196,228,242];
+          if(fill&&!thick&&t>=surface){
+            rgb=drinks[kind];alpha=kind===0?.67:.98;
+            if(t-surface<(kind===2?1.65:.45))rgb=kind===2?[255,246,216]:[237,252,255];
+          }else if(fill&&y>=surface-pitch*4.5&&t<surface){
+            rgb=kind===2?[255,243,213]:drinks[kind];alpha=.89;light=kind===0?1.06:1.27;
+          }
+          glint+=thick?.18:.06;
+        }else{
+          if(t>h-1.55)light*=.4;
+          if(t<3.3)light*=.7+.42*Math.cos(t*6);
+          if(kind===1&&t<8.5)rgb=t<.6||t>7.75?[230,178,81]:[153,27,53];
+          const badge=kind===2?x*x*1.6+(t-29)**2:0;
+          if(kind===0&&t>19&&t<30||kind===1&&t>21&&t<34&&Math.abs(x)<4.95||kind===2&&badge<42){
+            rgb=[250,241,206];light=.55+.58*diffuse+.11*nz;glint*=.18;
+            if(kind===0){
+              if(x*x+(t-24)**2<7&&(x-1.3)**2+(t-23)**2>5)rgb=[235,84,41];
+              if(t>27.2&&t<28&&Math.abs(x)<3)rgb=[22,96,62];
+            }
+            if(kind===1&&Math.abs(x)+Math.abs(t-26.5)<3.4)rgb=[111,24,44];
+            if(kind===2)rgb=badge>31?[225,158,58]:badge<16?[163,44,24]:rgb;
+          }
+        }
+      }else continue;
+      const k=(j*w+i)*4;
+      for(let c=0;c<3;c++)pixels[k+c]=rgb[c]*light+(255-rgb[c]*light)*Math.min(1,glint);
+      pixels[k+3]=255*Math.min(1,alpha+glint);
+    }
+  }
+  return {pixels,w,h:Math.ceil(height)};
+}
+
+// 움직이는 병과 수위는 일정 각도 및 높이마다 한 번만 렌더링한다.
+const models=new Map();
+function renderVessel(id,x,y,deg=0,level=0,opacity=1){
+  const a=Math.round(deg/4)*4,fill=Math.round(level*32),key=id+'_'+a+'_'+fill;
+  const scale=5,r=a*Math.PI/180;
+  let canvas=models.get(key);
+  if(!canvas){
+    const {pixels,w,h}=lathe(id,r,fill/32,scale);
+    canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    canvas.getContext('2d').putImageData(new ImageData(pixels,w,h),0,0);
+    if(models.size>=128)models.delete(models.keys().next().value);
+    models.set(key,canvas);
+  }
+  cx.save();cx.translate(x,y);cx.rotate(r);cx.globalAlpha*=opacity;
+  cx.drawImage(canvas,-10,-3-(id<4?pivot():shapes[id].at(-1)[0]),20,canvas.height/scale);
+  cx.restore();
+}
+function oval(x,y,w,h,color){
+  cx.beginPath();cx.ellipse(x,y,w,h,0,0,Math.PI*2);cx.fillStyle=color;cx.fill();
+}
+function shade(x,y,u,v,colors){
+  const g=cx.createLinearGradient(x,y,u,v);
+  colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;
+}
+function table3D(){
+  const l=-ext*(1-flip),r=TW+ext*flip;
+  function box(x,y,w,h,r,c){
+    cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fillStyle=c;cx.fill()
+  }
+  oval((l+r)/2,133,(r-l)*.52,4,'#130a2070');
+  for(const x of [l+6,r-12])box(x,122,6,12,1.7,shade(x,0,x+6,0,['#422223','#915438','#32171c']));
+  box(l,114,r-l,13,3,shade(0,119,0,127,['#df9959','#a75c32','#66311c','#422127']));
+  cx.beginPath();cx.moveTo(l+2.8,121);cx.quadraticCurveTo(l-1,121,l+.25,117);
+  cx.lineTo(l+5,102);cx.quadraticCurveTo(l+5.7,100,l+9,100);
+  cx.lineTo(r-9,100);cx.quadraticCurveTo(r-5.7,100,r-5,102);
+  cx.lineTo(r-.25,117);cx.quadraticCurveTo(r+1,121,r-2.8,121);cx.closePath();
+  cx.fillStyle=shade(l,100,r,121,['#985131','#d39356','#e5a76b','#b47342']);cx.fill();
+  cx.lineWidth=.56;cx.strokeStyle='#ffc68c';cx.stroke();cx.save();cx.clip();
+  for(let i=0;i<44;i++){
+    const y=100+hash(i,4)*21,x=l+hash(i,3)*(r-l);
+    cx.beginPath();cx.moveTo(x-24,y);cx.quadraticCurveTo(x,y+.8,x+32,y-.2);
+    cx.strokeStyle=i%2?'#71381a25':'#ffe2a426';cx.lineWidth=.22;cx.stroke()
+  }
+  cx.restore();
+}
+function cup3D(g,x,y,alpha){
+  cx.save();cx.globalAlpha=alpha;
+  oval(x+.8,y+.35,8.8,2.9,'#3a161a70');
+  if(g.text){
+    const c=g.look?g.look.c:[229,86,47];
+    oval(x,y,8.65,2.7,'#51281e');oval(x,y-.55,8.5,2.6,'rgb('+c.join(',')+')');
+  }
+  y-=g.lift*11;
+  if(drinkIndex===2){
+    cx.beginPath();cx.ellipse(x+5.6,y-8,2.9,4.1,0,0,Math.PI*2);
+    cx.lineWidth=1.45;cx.strokeStyle='#cef3ffba';cx.stroke();
+  }
+  renderVessel(4+drinkIndex,x,y,0,g.lvl);
+  cx.restore();
+}
+function draw3D(){
+  const k=cv.width/W;
+  cx.setTransform(k,0,0,k,CX*k,0);cx.clearRect(-CX,0,W,H);
+  table3D();
+  const loose=bot.held||bot.auto||Math.abs(bot.y-HOME.y)>.5||Math.abs(bot.a)>1;
+  if(!loose){
+    oval(bot.x+1,110,9,2.6,'#34171d73');renderVessel(drinkIndex,bot.x,bot.y)
+  }
+  seats.forEach((p,i)=>{if(vis(i)&&!p.gone)cup3D(p,seatX(i),seatY(i)-8*(1-inn(i)),inn(i))});
+  cup3D(me,myX(),MY.y,1);
+  for(const st of [streams.mine,streams.visit])if(st.on&&st.head>st.tail){
+    cx.beginPath();cx.moveTo(st.x,st.tail);
+    cx.quadraticCurveTo(st.x+.5*Math.sin(T*26),(st.head+st.tail)/2,st.x,st.head);
+    cx.strokeStyle='rgb('+drinks[drinkIndex].join(',')+')';cx.lineWidth=1.35;cx.stroke();
+    cx.strokeStyle='#fff9';cx.lineWidth=.42;cx.stroke()
+  }
+  if(loose)renderVessel(drinkIndex,bot.x,bot.y,bot.a);
+  if(visit)renderVessel(drinkIndex,visit.x,visit.y,visit.a,0,visit.diss);
+  for(const d of drops)oval(d.x,d.y,.38,.6,'#fffae8');
+  for(const s of sparks)if(s.t>0){
+    const q=Math.max(0,2*Math.sin(s.t/s.d*Math.PI));
+    oval(s.x,s.y-s.t*5,.38,q,'#fff8bd');oval(s.x,s.y-s.t*5,q,.38,'#fff8bd');
+  }
+}
+function setStyle(use3D){
+  spatial=use3D;const k=spatial?4:1;
+  cv.width=W*k;cv.height=H*k;cv.style.imageRendering=spatial?'auto':'pixelated';
+  if($('m-style'))$('m-style').textContent=spatial?'도트로 보기':'3D로 보기';
+  layout();draw();save()
+}
+$('kind').oncontextmenu=e=>{e.preventDefault();setStyle(!spatial)};
+
 function draw(){
+  if(spatial)return draw3D();
   D.fill(0);
   const ll=dir<0||flip<1?ext*(1-flip):0,rr=ext*flip;
   const bulb=M(HOME.x);
@@ -364,7 +556,7 @@ function glass(g,x,y,look,mark,al=1){
     if(beer)for(let i=3;i<=10;i++)for(let j=6;j<=9;j++)
       if(i===3||i===10||j===9)dot(j,i,rim,.82);
     for(let i=base;i<=13;i++){
-      const w=wine?[2,4,5,6,6,6,6,5,5][i-5]:beer?6:Math.round(3+i*.35);
+      const w=wine?[2,4,5,6,6,6,6,5,5][i-5]:beer?6:Math.round(3+i*.19);
       for(let j=-w;j<=w;j++){
         const wave=g.slosh>.08?Math.round(Math.sin(j*.8+T*13)*g.slosh):0;
         if(Math.abs(j)===w||i===base||i===13)dot(j,i,j>1?shade:rim);
@@ -376,7 +568,7 @@ function glass(g,x,y,look,mark,al=1){
         if(j===2-w&&i>base+1&&i<12)dot(j,i,rim,.72);
       }
     }
-    if(sake)for(let j=-5;j<=5;j++)dot(j,11,[57,91,176],.8);
+    if(sake)for(let j=-4;j<=4;j++)dot(j,11,[57,91,176],.8);
     if(look)for(let j=-2;j<=2;j++)dot(j,base+1,col);
     return;
   }
@@ -438,7 +630,7 @@ function setDir(){dir=pos.x+TW*S/2<innerWidth/2?1:-1}
 function updateKind(){
   const name=DRINKS[drinkIndex].name;
   $('kind').textContent='▸';
-  $('kind').title=name+' · 술 바꾸기';
+  $('kind').title=name+' · 술 바꾸기 / 우클릭으로 3D·도트 전환';
   $('kind').setAttribute('aria-label',name+' 선택됨, 다음 술로 바꾸기');
   $('h-bottle').setAttribute('aria-label',name+' 병, 끌어서 따르기');
 }
@@ -515,8 +707,8 @@ if(me.text&&!me.got)waitForSomeone();
 /* ───────── 입력 ───────── */
 const art=e=>[(e.clientX-pos.x)/S,(e.clientY-gy())/S+136];
 const hb=$('h-bottle');
-hb.onpointerdown=e=>{if(e.button||bot.auto)return;e.preventDefault();hb.setPointerCapture(e.pointerId);hide();lastTouch=performance.now();bot.held=true;bot.said=false;[bot.tx,bot.ty]=art(e);bot.ty=clamp(bot.ty-6,30,112);hb.classList.add('held');toggle(true)};
-addEventListener('pointermove',e=>{if(!bot.held)return;const[x,y]=art(e);bot.tx=clamp(x,-124,TW+124);bot.ty=clamp(y,24,112);lastTouch=performance.now()},true);
+hb.onpointerdown=e=>{if(e.button||bot.auto)return;e.preventDefault();hb.setPointerCapture(e.pointerId);hide();lastTouch=performance.now();bot.held=true;bot.said=false;[bot.tx,bot.ty]=art(e);bot.ty=clamp(bot.ty-6,32,112);hb.classList.add('held');toggle(true)};
+addEventListener('pointermove',e=>{if(!bot.held)return;const[x,y]=art(e);bot.tx=clamp(x,-124,TW+124);bot.ty=clamp(y,32,112);lastTouch=performance.now()},true);
 for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(!bot.held)return;bot.held=false;hb.classList.remove('held');closeSoon(900)},true);
 const ht=$('h-table');let dr=null;
 ht.onpointerdown=e=>{if(e.button)return;ht.setPointerCapture(e.pointerId);dr={x:e.clientX,y:e.clientY,px:pos.x,py:gy(),mv:false}};
@@ -567,7 +759,7 @@ function loop(t){
   if(open&&!bot.held&&!bub.kind&&t-lastTouch>75000)toggle(false);
   if(busy)requestAnimationFrame(loop);else idle=setTimeout(()=>{idle=0;requestAnimationFrame(loop)},115)}
 let idle=0;function kick(){if(idle){clearTimeout(idle);idle=0;requestAnimationFrame(loop)}}addEventListener('pointerdown',kick,true);
-layout();setDir();flip=dir>0?1:0;bot.x=M(HOME.x);layout();requestAnimationFrame(loop);
+layout();setDir();flip=dir>0?1:0;bot.x=M(HOME.x);setStyle(spatial);requestAnimationFrame(loop);
 if(!sv.S)setTimeout(()=>!bub.kind&&!open&&!me.text&&say('빈 잔을 눌러 한마디 남겨보세요',myX(),97,7000),1200);save();
 }
 </script>
