@@ -1,0 +1,14 @@
+{
+  "name": "hanjanhae",
+  "version": "0.1.0",
+  "private": true,
+  "description": "각자의 자리에서 서로의 빈 잔을 채워주는 데스크톱 컴패니언",
+  "scripts": {
+    "start": "electron app",
+    "package": "node build/package.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  }
+}

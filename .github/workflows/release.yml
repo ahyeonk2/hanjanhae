@@ -1,0 +1,41 @@
+name: 맥 앱 배포
+# v0.1.0 같은 태그를 올리거나, Actions 탭에서 버전을 적고 직접 실행하면 Releases에 dmg가 올라간다
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '버전 (예: 0.1.0)'
+        required: true
+        default: '0.1.0'
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      RAW_VERSION: ${{ inputs.version || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: 버전 확인
+        run: |
+          V="${RAW_VERSION#v}"
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "버전은 0.1.0 형식이어야 해요: $V"; exit 1; }
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+      - run: npm run package -- arm64 x64
+      - name: 앱이 실제로 켜지는지 확인
+        run: |
+          "out/dmg-arm64/한잔해.app/Contents/MacOS/Hanjanhae" & PID=$!
+          sleep 12
+          kill -0 $PID || { echo "앱이 켜지자마자 꺼졌어요"; exit 1; }
+          kill $PID
+      - name: Releases에 올리기
+        run: |
+          gh release create "v$APP_VERSION" release/*.dmg --target "$GITHUB_SHA" --title "한잔해 v$APP_VERSION" --notes-file build/release-notes.md \
+            || gh release upload "v$APP_VERSION" release/*.dmg --clobber
