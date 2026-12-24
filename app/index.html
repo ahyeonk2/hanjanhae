@@ -86,31 +86,90 @@ const DRINKS=[
 const LOOKS=[['#e2543b',0],['#4f8fd0',1],['#f0c23c',2],['#e88bb0',3],['#8d6fd1',4]].map(([c,m])=>({c:hex(c),m}));
 
 /* 술병 스프라이트. Scale2x를 두 번 거친 뒤 회전 샘플링해 기울여도 픽셀이 뭉개지지 않는다 */
+// 위에서 아래로 한 줄씩 읽는 반폭(픽셀). 바닥은 회전축 아래 14px에 맞춘다.
+const profiles={
+  소주:'332222233456777777777777777776',
+  와인:'22211111111111234566666666666666666666665',
+  맥주:'332222222233334445556667777777777777776',
+  사케:'5543322234567788999999988877655'
+};
 function makeBottle(dot,kind){
-  const w=13,h=34,s=new Int32Array(w*h).fill(-1),pal=[],add=c=>{pal.push(c);return pal.length-1};
-  const g=kind.palette.map(add),cr=add(hex('#f6e7c1')),cd=add(hex('#cbb285')),dt=add(dot),br=add(hex('#7a5a3c')),wm=add(hex('#e0a24a'));
-  for(let y=0;y<h;y++){const hw=y<10?2:y<15?[3,3,4,5,5][y-10]:y>32?5:6;
-    for(let x=-hw;x<=hw;x++){let k;const e=x+hw;
-      if(e===0)k=g[1];else if(x===hw)k=g[0];else if(e===1&&hw>2)k=g[3];else if(e===(hw>2?2:1)&&y>1)k=y>12&&y<17?g[5]:g[4];
-      else if(x===hw-1&&hw>4)k=y>14&&y<31?g[2]:g[1];else k=y<12?g[3]:g[2];
-      if(y===0)k=g[4];if(y===1)k=e===0||x===hw?g[0]:g[1];if(y===h-1)k=g[0];
-      if(y>=18&&y<=27&&Math.abs(x)<6){k=x>3?cd:cr;const q=y-22;if(x*x+q*q<7&&(x-1.4)**2+(q+1.2)**2>3.2)k=dt;if(y===26&&Math.abs(x)<4)k=br}
-      if(x===hw-1&&y>28&&y<32)k=wm;
-      s[y*w+x+6]=k}}
+  const rows=Array.from(profiles[kind.name],Number),half=Math.max(...rows);
+  const w=half*2+1,h=rows.length,s=new Int32Array(w*h).fill(-1),pal=[],add=c=>{pal.push(c);return pal.length-1};
+  const g=kind.palette.map(add),dt=add(dot);
+  const [paper,shadow,ink,gold,shine,blue,red]=['#fff1ce','#dec59c','#402038','#e7aa49','#fffbe9','#274c96','#bc2948'].map(hex).map(add);
+  for(let y=0;y<h;y++){
+    const r=rows[y];
+    for(let x=-r;x<=r;x++){
+      const a=Math.abs(x),left=x+r,right=r-x;
+      let k=g[left===0?1:right===0?0:left===1?4:right===1?1:x<0?3:2];
+      if(left===2&&r>4)k=g[y%13<4?5:4];
+      if(y===0||y===1)k=y===0?g[5]:g[1];
+      if(y===h-2&&a<r-1)k=g[x<0?3:1];
+      if(y===h-1)k=g[0];
+      switch(kind.name){
+        case '소주': {
+          if(y===3||y===5)k=g[x<0?4:1];
+          if(y>=14&&y<=24&&a<r){
+            k=x>4?shadow:paper;
+            const q=y-18;
+            if(x*x+q*q<=10&&(x-1.6)**2+(q+1.25)**2>6)k=dt;
+            if(y===22&&a<=4)k=g[1];
+            if(y===23&&a<=2)k=g[3];
+          }
+          break;
+        }
+        case '와인': {
+          if(y<9)k=y===0||y===7?gold:x<0?red:x===0?g[2]:g[0];
+          if(y>=21&&y<=34&&a<5){
+            k=y===21||y===34?gold:x===4?shadow:paper;
+            if(Math.abs(y-26)+a<=3)k=ink;
+            if(Math.abs(y-26)+a<=1)k=dt;
+            if(y===31&&a<=3||y===32&&a<=1)k=ink;
+          }
+          break;
+        }
+        case '맥주': {
+          if(y===0||y===2)k=x<0?shine:gold;
+          if(y>=9&&y<=13&&a<r)k=y===9||y===13?gold:red;
+          const d=x*x*1.35+(y-28)**2;
+          if(d<=49)k=d>34?gold:d>23?paper:g[0];
+          if(y===27&&a<=3||y===28&&a<=2||y===29&&a<=1||y===30&&a===2||y>=25&&y<=26&&a===0)k=dt;
+          if(y===32&&a<3)k=gold;
+          break;
+        }
+        case '사케': {
+          k=left===0||right===0?g[2]:right<=2?g[4]:left<=2?shine:paper;
+          if(y===0||y===3||y===12||y===25||y===27||y===30)k=blue;
+          if(y===1||y===29)k=g[4];
+          if(y>=15&&y<=22&&a<7){
+            const u=x+1,v=y-19;
+            if(u*u+v*v<=13)k=dt;
+            if(v>=0&&v<=2&&Math.abs(u-1)<=v+1)k=blue;
+            if(v===0&&u===1)k=shine;
+          }
+          break;
+        }
+      }
+      s[y*w+x+half]=k;
+    }
+  }
   let a=s,aw=w,ah=h;for(let n=0;n<2;n++){const b=new Int32Array(aw*ah*4),at=(x,y)=>x<0||y<0||x>=aw||y>=ah?-1:a[y*aw+x];
     for(let y=0;y<ah;y++)for(let x=0;x<aw;x++){const p=at(x,y),A=at(x,y-1),B=at(x+1,y),C=at(x-1,y),d=at(x,y+1),o=(y*2*aw*2)+x*2;
       b[o]=C===A&&C!==d&&A!==B?A:p;b[o+1]=A===B&&A!==C&&B!==d?B:p;b[o+aw*2]=d===C&&d!==B&&C!==A?C:p;b[o+aw*2+1]=B===d&&B!==A&&d!==C?d:p}
     a=b;aw*=2;ah*=2}
-  return{a,aw,ah,pal}}
+  return{a,aw,ah,pal,pivot:h-15,radius:Math.max(16,h-14)}}
 const bottles=DRINKS.map(kind=>({mine:makeBottle(hex('#d9542b'),kind),theirs:LOOKS.map(l=>makeBottle(l.c,kind))}));
-const PIV=19;                              // 병 입구에서 회전축까지
+const pivot=()=>bottles[drinkIndex].mine.pivot;
+const angle=deg=>Math.round(deg/4)*4*Math.PI/180;
 function drawBottle(sp,px,py,deg,diss=1){
-  const r=Math.round(deg/4)*4*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
-  for(let y=-24;y<=24;y++)for(let x=-24;x<=24;x++){
-    const u=x*c+y*s,v=-x*s+y*c,ix=Math.floor((u+6.5)*4),iy=Math.floor((v+PIV+.5)*4);
+  const r=angle(deg),c=Math.cos(r),s=Math.sin(r);
+  const b=sp.radius;
+  for(let y=-b;y<=b;y++)for(let x=-b;x<=b;x++){
+    const u=x*c+y*s,v=-x*s+y*c,ix=Math.floor(u*4+sp.aw/2),iy=Math.floor((v+sp.pivot+.5)*4);
     if(ix<0||iy<0||ix>=sp.aw||iy>=sp.ah)continue;const k=sp.a[iy*sp.aw+ix];
     if(k>=0&&diss>bay(x+40,y+40))P(px+x,py+y,sp.pal[k],.97)}}
-const mouth=(px,py,deg)=>{const r=deg*Math.PI/180;return[px+PIV*Math.sin(r),py-PIV*Math.cos(r)]};
+const mouth=(px,py,deg)=>{const r=angle(deg);return[px+pivot()*Math.sin(r),py-pivot()*Math.cos(r)]};
 
 /* ───────── 상태 ───────── */
 const POOL=['아 언제 다 하냐 진짜','오늘도 밤샘 확정이다','집인데 집에 가고 싶다','할 일이 왜 줄어들지를 않지','나 진짜 너무 졸려','ㅋㅋㅋㅋ 파일 날아감','교수님 살려주세요','커피 네 잔째인데 왜 졸리지','수정 요청 또 왔다 또','아 씨 저장 안 했네','퇴근했는데 왜 일하고 있냐','분명 다섯 시간 전에 다 끝냈었는데','ㅠㅠㅠㅠㅠㅠ','창밖에 불 켜진 집 나밖에 없는 줄','한 줄 쓰고 한 시간 쉼','내일의 나 미안하다','이게 맞나…? 이게 맞나','에러가 에러를 낳는다','아무것도 하기 싫은데 다 해야 됨','라면 먹을까 말까 삼십 분째 고민중'];
@@ -167,7 +226,7 @@ const bot={x:HOME.x,y:HOME.y,a:0,vx:0,vy:0,va:0,held:false,tx:0,ty:0,target:null
 let visit=null,queue=[],drops=[],sparks=[],T=0;
 const streams={mine:{on:false,head:0,tail:0},visit:{on:false,head:0,tail:0}};
 const TILT=112,glassTop=(g,y)=>y-14;
-const pose=(gx,gy,s)=>{const r=-s*TILT*Math.PI/180;return{x:gx-PIV*Math.sin(r),y:gy-14-8+PIV*Math.cos(r)+0,a:-s*TILT}};
+const pose=(gx,gy,s)=>{const r=-s*TILT*Math.PI/180;return{x:gx-pivot()*Math.sin(r),y:gy-14-8+pivot()*Math.cos(r)+0,a:-s*TILT}};
 const surfY=(g,y)=>y-2-g.lvl*9.5;
 
 function stream(st,on,x,y0,y1,dt){
@@ -346,7 +405,7 @@ function layout(){
   pos.x=clamp(pos.x,4,Math.max(4,w.w-TW*S-4));pos.y=clamp(pos.y,90*S,w.h-4);
   Object.assign(cv.style,{width:W*S+'px',height:H*S+'px',left:pos.x-CX*S+'px',top:gy()-136*S+'px'});
   const L=dir<0?-ext:0,R=dir<0?0:ext;
-  place($('h-table'),L,100,TW+L*-1+R,34);place($('h-me'),myX()-9,98,18,21);place($('h-bottle'),M(HOME.x)-9,74,18,38);
+  place($('h-table'),L,100,TW+L*-1+R,34);place($('h-me'),myX()-9,98,18,21);place($('h-bottle'),M(HOME.x)-10,HOME.y-pivot()-2,20,pivot()+19);
   $('shuffle').hidden=!open;
   place($('shuffle'),M(-14)-8,74,16,15);
   place($('kind'),M(21)-7,80,14,15);
@@ -386,7 +445,7 @@ function updateKind(){
 updateKind();
 $('kind').onclick=()=>{
   lastTouch=performance.now();hide();
-  drinkIndex=(drinkIndex+1)%DRINKS.length;updateKind();save();draw();
+  drinkIndex=(drinkIndex+1)%DRINKS.length;updateKind();layout();save();draw();
 };
 $('shuffle').onclick=()=>{
   if(bot.held||bot.auto)return;
