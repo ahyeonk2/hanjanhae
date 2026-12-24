@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한잔해 데모</title>
-<meta name="claude:search" content="한잔해, a pixel-art desktop companion demo in Korean. A tiny wooden table with a glass and bottle floats over a pretend night-time desktop. Click the empty glass to leave a short anonymous mutter, click the table to widen it and read what others left, and drag the bottle to fill their glasses. Virtual pet style, cozy retro game look, simulated users.">
+<meta name="claude:search" content="한잔해, a miniature desktop companion demo in Korean. A tiny snack table with a glass and bottle floats over a pretend night-time desktop. Click the empty glass to leave a short anonymous mutter, click the table to widen it and read what others left, and drag the bottle to fill their glasses. Virtual pet style, cozy retro game look, simulated users.">
 <style>
 @font-face{font-family:G14;src:url(Galmuri14.woff2) format("woff2");font-display:swap}
 @font-face{font-family:G11;src:url(Galmuri11.woff2) format("woff2");font-display:swap}
@@ -21,7 +21,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </head>
 <body>
 <style>
-#wall{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+body.mini #wall{opacity:0}body.mini{background:linear-gradient(150deg,#c5dff6,#e5f5ff 62%,#dceefb);color:#322f40}body.mini header{background:#394660}body.mini #note,body.mini #work{border-radius:16px;overflow:hidden;box-shadow:0 9px 26px #46608622;font-family:system-ui,sans-serif}body.mini #work h1{background:#fff;border-bottom:1px solid #e1e8ed}body.mini #work{background:#ffffffcf}body.mini #note{background:#fffdf4}body.mini #note dt{color:#e83c21;font-weight:700}#wall{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 header{position:fixed;inset:0 0 auto;height:44px;display:flex;align-items:center;gap:18px;padding:0 8px 0 16px;background:#1d1428;color:#f4e4d0;z-index:30}
 header b{font-weight:400}
 header .sp{flex:1}
@@ -86,7 +86,7 @@ header .sp{flex:1}
 .table-tool:active{transform:translateY(2px);box-shadow:none}
 #shuffle{font-family:system-ui,sans-serif}
 #kind{font-family:system-ui,sans-serif;background:none;border:0;box-shadow:none;color:#ffe6ae;text-shadow:0 2px #301e26,0 0 3px #301e26;opacity:.72}
-#kind:hover,#kind:focus-visible{opacity:1;color:#fff}
+body.mini #kind{color:#ff4027;text-shadow:0 0 2px #fff;opacity:1}body.mini #shuffle{color:#ff4528;background:#fffffff2;border:0;border-radius:50%;box-shadow:0 2px 5px #52678033}body.mini #bub{font-family:system-ui,sans-serif;background:#fff;--paper:#fff;--line:#ffffff00;border-radius:13px;box-shadow:0 4px 22px #2739462b;padding:10px 14px;color:#353447}body.mini #bub small{color:#e54632;font-family:inherit}#kind:hover,#kind:focus-visible{opacity:1;color:#fff}
 #h-table{cursor:pointer}#h-table.drag{cursor:move}
 #h-bottle{cursor:grab;z-index:13}#h-bottle.held{cursor:grabbing}
 .glass{z-index:12}
@@ -377,8 +377,8 @@ const shapes=[
  [[0,5.6],[.6,5.7],[14.4,5.5],[15,5.1]],
  [[0,5.45],[.6,5.45],[7.5,4.7],[10.8,3.95],[12,3.3],[12.9,3.3]]
 ];
-const paints=[[98,189,54],[92,21,43],[85,36,11],[252,240,212]];
-const drinks=[[165,225,251],[161,14,54],[249,157,22],[209,237,254]];
+const paints=[[115,198,69],[157,36,76],[140,68,24],[252,240,212]];
+const drinks=[[97,186,255],[161,14,54],[249,157,22],[209,237,254]];
 // 직교 투영 광선과 원뿔대의 교점을 구해 가장 가까운 표면을 그린다.
 function lathe(id,turn,fill,scale){
   const rows=shapes[id],h=rows.at(-1)[0],w=20*scale,height=(h+6)*scale;
@@ -420,10 +420,10 @@ function lathe(id,turn,fill,scale){
         const X=nx*cs-ny*sn,Y=nx*sn+ny*cs;
         const diffuse=Math.max(0,-.52*X-.64*Y+.52*nz);
         const fresnel=(1-Math.abs(nz))**3;
-        const strip=Math.exp(-((X+.59)**2)*165)*Math.max(0,nz);
-        glint=strip*.78+Math.exp(-((X-.82)**2)*310)*.41+fresnel*.34;
+        const strip=Math.exp(-((X+.59)**2)*26)*Math.max(0,nz);
+        glint=strip*.36+Math.exp(-((X-.82)**2)*60)*.29+fresnel*.34;
         glint+=Math.max(0,-.38*X-.4*Y+.833*nz)**75;
-        light=.33+.86*diffuse+.32*Math.max(0,nz);
+        light=.51+.58*diffuse+.25*Math.max(0,nz);
         rgb=paints[kind];
         if(ceramic){
           light=.57+.62*diffuse+.09*nz;glint*=.4;
@@ -431,8 +431,8 @@ function lathe(id,turn,fill,scale){
           if(id===3&&x*x+(t-19)**2<13)rgb=[196,54,37];
         }else if(cup){
           const thick=t>h-1.5||t<.45||id===5&&t>9;
-          alpha=thick?.76:.16+fresnel*.68;
-          rgb=[196,228,242];
+          alpha=thick?.91:.54+fresnel*.38;
+          rgb=[191,218,240];
           if(fill&&!thick&&t>=surface){
             rgb=drinks[kind];alpha=kind===0?.67:.98;
             if(t-surface<(kind===2?1.65:.45))rgb=kind===2?[255,246,216]:[237,252,255];
@@ -441,7 +441,7 @@ function lathe(id,turn,fill,scale){
           }
           glint+=thick?.18:.06;
         }else{
-          if(t>h-1.55)light*=.4;
+          if(t>h-1.55)light*=.66;
           if(t<3.3)light*=.7+.42*Math.cos(t*6);
           if(kind===1&&t<8.5)rgb=t<.6||t>7.75?[230,178,81]:[153,27,53];
           const badge=kind===2?x*x*1.6+(t-29)**2:0;
@@ -468,7 +468,7 @@ function lathe(id,turn,fill,scale){
 const models=new Map();
 function renderVessel(id,x,y,deg=0,level=0,opacity=1){
   const a=Math.round(deg/4)*4,fill=Math.round(level*32),key=id+'_'+a+'_'+fill;
-  const scale=5,r=a*Math.PI/180;
+  const scale=6,r=a*Math.PI/180;
   let canvas=models.get(key);
   if(!canvas){
     const {pixels,w,h}=lathe(id,r,fill/32,scale);
@@ -488,33 +488,105 @@ function shade(x,y,u,v,colors){
   const g=cx.createLinearGradient(x,y,u,v);
   colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;
 }
-function table3D(){
-  const l=-ext*(1-flip),r=TW+ext*flip;
-  function box(x,y,w,h,r,c){
-    cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fillStyle=c;cx.fill()
+// 작은 야식상과 과일
+function mist(x,y,r,colors){
+  const g=cx.createRadialGradient(x,y,0,x,y,r);
+  colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g
+}
+function ink(d,c,w=0){
+  const p=new Path2D(d);
+  if(w){cx.lineWidth=w;cx.strokeStyle=c;cx.stroke(p)}
+  else{cx.fillStyle=c;cx.fill(p)}
+}
+function soft(x,y,w,h,color){
+  cx.save();cx.translate(x,y);cx.scale(w,h);
+  oval(0,0,1,1,mist(0,0,1,[color,color.slice(0,7)+'00']));cx.restore()
+}
+// 다섯 잎 매화와 자개빛 잔받침
+function blossom(x,y,size,fill,heart){
+  cx.save();cx.translate(x,y);cx.scale(size,size);
+  for(let i=0;i<5;i++){
+    oval(0,-.53,.44,.49,fill);cx.rotate(Math.PI*2/5)
   }
-  oval((l+r)/2,133,(r-l)*.52,4,'#130a2070');
-  for(const x of [l+6,r-12])box(x,122,6,12,1.7,shade(x,0,x+6,0,['#422223','#915438','#32171c']));
-  box(l,114,r-l,13,3,shade(0,119,0,127,['#df9959','#a75c32','#66311c','#422127']));
-  cx.beginPath();cx.moveTo(l+2.8,121);cx.quadraticCurveTo(l-1,121,l+.25,117);
-  cx.lineTo(l+5,102);cx.quadraticCurveTo(l+5.7,100,l+9,100);
-  cx.lineTo(r-9,100);cx.quadraticCurveTo(r-5.7,100,r-5,102);
-  cx.lineTo(r-.25,117);cx.quadraticCurveTo(r+1,121,r-2.8,121);cx.closePath();
-  cx.fillStyle=shade(l,100,r,121,['#985131','#d39356','#e5a76b','#b47342']);cx.fill();
-  cx.lineWidth=.56;cx.strokeStyle='#ffc68c';cx.stroke();cx.save();cx.clip();
-  for(let i=0;i<44;i++){
-    const y=100+hash(i,4)*21,x=l+hash(i,3)*(r-l);
-    cx.beginPath();cx.moveTo(x-24,y);cx.quadraticCurveTo(x,y+.8,x+32,y-.2);
-    cx.strokeStyle=i%2?'#71381a25':'#ffe2a426';cx.lineWidth=.22;cx.stroke()
+  oval(0,0,.19,.19,heart);cx.restore()
+}
+function saucer(x,y,color){
+  cx.save();cx.translate(x,y-.5);cx.scale(1,.365);
+  const tint='rgb('+color.join(',')+')';
+  for(let i=0;i<10;i++){
+    cx.rotate(Math.PI/5);
+    oval(0,-6,3.21,3.4,tint)
+  }
+  oval(0,0,8.2,8.2,mist(-3,-2,12,['#ffffffe6','#ffffff8a','#ffffff39']));
+  cx.restore()
+}
+// 축소해도 읽히는 한글 스티커
+function stamp(x,y,s,color){
+  cx.save();cx.translate(x,y);cx.scale(s,s);
+  ink('M2.6 0v.8 M0 1.8h5.1 M2.5 3a1.55 1.26 0 1 0 .01 0 M6.8 .3v6 M6.8 3h1.7 M1.6 6.9v1.9H7.5 M10.4 1h4.7 M12.75 1Q12.7 4 10 5.6 M12.6 3.3L15 5.3 M16.9 .4v6 M17 3h1.6 M11.6 6.9v1.9h6 M22 1v.8 M19.9 2.7h4.4 M22 4a1.82 1.85 0 1 0 .01 0 M25.5 .5v7.9 M25.5 4.5h2.5 M28 .3v8.6',color,1.02);
+  cx.restore()
+}
+// 동네 슈퍼의 반투명 봉투. 포장 색은 비닐 안쪽으로만 비친다.
+function marketBag(){
+  cx.save();cx.translate(M(14),111);cx.lineJoin=cx.lineCap='round';
+  soft(1,0,15,3.6,'#52516977');
+  const film=shade(-11,-4,10,-3,['#b1c6e1','#f5fcff','#e7f2fa','#ffffff','#c6d4e5']);
+  ink('M-9 -15Q-10 -30 -6 -31Q-2 -32 -3 -15 M3 -15Q3 -32 7 -32Q10 -32 9 -15',film,2.4);
+  ink('M-10 -16Q-6 -20 8 -19L10 -4L-10 -3Z','#bfcee1');
+  cx.save();cx.rotate(-.16);cx.fillStyle=shade(-5,0,4,0,['#ffd36d','#fff0ad','#ffb259']);cx.beginPath();cx.roundRect(-5,-22,10.5,13,1);cx.fill();
+  ink('M-4 -21H4.5','#e9973c',.62);cx.restore();
+  cx.save();cx.rotate(.16);cx.fillStyle=shade(-1,0,5,0,['#f9382e','#ff7362','#cb2821']);cx.beginPath();cx.roundRect(-1,-19.8,6.5,13,1);cx.fill();
+  ink('M-.4 -19L4.8 -19','#ffbd8c',.45);cx.restore();
+  const front='M-10 -17Q-9 -23 -7.8 -20Q-4 -14.8 5 -16.8Q8 -17 9 -21Q11 -16 10.5 -4Q10.6 0 7 0Q0 1.1 -8 -.3Q-11 -.5 -10 -17';
+  ink(front,shade(-10,0,11,0,['#b0c4db','#fffdf8f5','#f6fcfff8','#e2eaf3fa','#abbfd6']));
+  cx.save();cx.clip(new Path2D(front));
+  soft(-4,-12,7,8,'#ffb333ad');soft(4,-12,7,8,'#ff604eaa');soft(2,-3,6,5,'#70abff90');
+  ink('M-9 -17L-8 -3L-5 -.3M9 -2L8 -15M-8 -2L-5 -4','#ffffff9c',.46);cx.restore();
+  ink('M-9 -18Q-9 -31 -6 -31 M8 -18Q8 -30 7 -32','#fbffffe6',1.3);
+  ink('M-9 -18Q-2 -14.2 8 -17.7','#fffaf9cf',.68);
+  stamp(-5.3,-12,.38,'#da3024');
+  ink('M-4.5 -7.6H4.9M-2.8 -6.9q0 1.1 -1.3 1.45M-2.8 -6.9q0 1 1.35 1.45M-4.6 -4.9h3.8M-3.45 -4.9v1.35M-1.97 -4.9v1.35M.4 -6.65h2.45M.4 -4.2h2.45M.9 -6.55v2.35M2.3 -6.55v2.35M3 -5.6h1.16M4.16 -6.96v3.42','#d92624',.42);
+  cx.restore()
+}
+function table3D(){
+  const l=-ext*(1-flip),r=TW+ext*flip,w=r-l;
+  cx.save();cx.translate(l,0);cx.lineCap=cx.lineJoin='round';
+  soft(w/2,133,w*.62,6.4,'#39436746');
+  for(const edge of [0,w]){
+    cx.save();cx.translate(edge,0);if(edge)cx.scale(-1,1);
+    soft(9,134,11,2.4,'#3e304853');
+    ink('M6 121H21Q12 126 11 130Q10 132 13 132Q15 134 12 135L6 135Q2 134 5 130Q8 126 6 121',shade(4,128,15,133,['#ff9071','#fa492c','#bf1f2c','#88152b']));
+    cx.restore()
+  }
+  cx.beginPath();cx.roundRect(0,103,w,25,6);
+  cx.fillStyle=shade(0,118,0,128,['#728fa8','#f2faff','#cadbea','#8d9eb5']);cx.fill();
+  const top='M7 121 Q-1 121 .8 115 L5 100 Q6 96 12 96 H'+(w-12)+'q6 0 7 4l4.2 15q1.8 6 -6.2 6Z';
+  ink(top,shade(0,96,0,121,['#a7bfd1','#dceaf3','#f8fbf7','#b3c8df']));
+  ink(top,'#ffffffc9',.88);
+  cx.save();cx.clip(new Path2D(top));
+  ink(top,'#eb6656',1.7);
+  ink(top,'#fff4df',.69);
+  cx.restore();
+  cx.save();cx.translate(M(43)-l,124.3);cx.rotate(-.053);
+  cx.beginPath();cx.roundRect(-10,-2.65,20,5.3,1.45);cx.fillStyle='#ff3d28';cx.fill();
+  stamp(-5.9,-1.85,.42,'#fffdfa');cx.restore();
+  for(const x of [9,w-9]){
+    blossom(x,124,2.3,'#ff7e66','#fff7c4')
   }
   cx.restore();
+  cx.save();cx.translate(M(46),115);cx.scale(side()*.64,.41);
+  ink('M-11 8Q-2 6 8 -8M-3 5L-6 -3M1 1L7 2','#b2775777',.49);
+  blossom(-6,-4,3.9,'#ff735f','#ffe69b');
+  blossom(7,2,3.15,'#fdab8f','#fff6c0');
+  blossom(8,-8,2.55,'#ff5446','#fff6c0');
+  cx.restore();marketBag();
 }
 function cup3D(g,x,y,alpha){
   cx.save();cx.globalAlpha=alpha;
-  oval(x+.8,y+.35,8.8,2.9,'#3a161a70');
-  if(g.text){
-    const c=g.look?g.look.c:[229,86,47];
-    oval(x,y,8.65,2.7,'#51281e');oval(x,y-.55,8.5,2.6,'rgb('+c.join(',')+')');
+  soft(x+1,y+.6,11,3.55,'#54436970');
+  if(g.text||!g.look){
+    const c=g.look?g.look.c:g.text?[229,86,47]:[247,162,135];
+    saucer(x,y,c);
   }
   y-=g.lift*11;
   if(drinkIndex===2){
@@ -522,6 +594,7 @@ function cup3D(g,x,y,alpha){
     cx.lineWidth=1.45;cx.strokeStyle='#cef3ffba';cx.stroke();
   }
   renderVessel(4+drinkIndex,x,y,0,g.lvl);
+  
   cx.restore();
 }
 function draw3D(){
@@ -530,7 +603,7 @@ function draw3D(){
   table3D();
   const loose=bot.held||bot.auto||Math.abs(bot.y-HOME.y)>.5||Math.abs(bot.a)>1;
   if(!loose){
-    oval(bot.x+1,110,9,2.6,'#34171d73');renderVessel(drinkIndex,bot.x,bot.y)
+    soft(bot.x+1,110,10,3.5,'#24476096');renderVessel(drinkIndex,bot.x,bot.y)
   }
   seats.forEach((p,i)=>{if(vis(i)&&!p.gone)cup3D(p,seatX(i),seatY(i)-8*(1-inn(i)),inn(i))});
   cup3D(me,myX(),MY.y,1);
@@ -549,7 +622,7 @@ function draw3D(){
   }
 }
 function setStyle(use3D){
-  spatial=use3D;const k=spatial?4:1;
+  spatial=use3D;document.body.classList.toggle('mini',spatial);const k=spatial?5:1;
   cv.width=W*k;cv.height=H*k;cv.style.imageRendering=spatial?'auto':'pixelated';
   if($('m-style'))$('m-style').textContent=spatial?'도트로 보기':'3D로 보기';
   layout();draw();save()
@@ -661,7 +734,7 @@ function layout(){
   place($('h-table'),L,100,TW+L*-1+R,34);place($('h-me'),myX()-9,98,18,21);place($('h-bottle'),M(HOME.x)-10,HOME.y-pivot()-2,20,pivot()+19);
   $('shuffle').hidden=!open;
   place($('shuffle'),M(-14)-8,74,16,15);
-  place($('kind'),M(21)-7,80,14,15);
+  place($('kind'),M(spatial?48:21)-7,80,14,15);
   $('shuffle').style.fontSize=9*S+'px';$('kind').style.fontSize=9*S+'px';
   const hits=$('hits');hits.querySelectorAll('.other').forEach(e=>{if(!seats.some(p=>'o'+p.id===e.id&&!p.gone)||!open)e.remove()});
   if(open)seats.forEach((p,i)=>{if(p.gone)return;let e=$('o'+p.id);if(!e){e=document.createElement('button');e.id='o'+p.id;e.className='hit glass other';e.setAttribute('aria-label','다른 사람의 술잔');
