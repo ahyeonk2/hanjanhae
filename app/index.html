@@ -457,24 +457,41 @@ function tableMesh(l,r){
   return m}
 function clayTable(l,r){const a=Math.round(l),b=Math.round(r);return baked('t'+a+'_'+b,()=>bake(tableMesh(a,b)))}
 
-/* 소쿠리에 땅콩, 얇은 비닐봉지에 과자랑 마른오징어 */
-const basketArt=()=>baked('basket',()=>{const m=mesh(),red={c:[180,56,42],j:.26,f:(o,c)=>{const a=Math.atan2(o[2],o[0])*7/Math.PI*2;return o[1]>1&&o[1]<5&&Math.abs(a-Math.round(a))<.24&&Math.abs(o[1]*.62-Math.round(o[1]*.62))<.3?[78,20,16]:c}};
+/* 안주는 술 따라 바뀐다. 소주: 땅콩과 마른오징어 / 맥주: 치킨과 과자 / 사케: 완두콩과 어묵꼬치 */
+const basketArt=()=>baked('basket'+drinkIndex,()=>{const m=mesh(),red={c:[180,56,42],j:.26,f:(o,c)=>{const a=Math.atan2(o[2],o[0])*7/Math.PI*2;return o[1]>1&&o[1]<5&&Math.abs(a-Math.round(a))<.24&&Math.abs(o[1]*.62-Math.round(o[1]*.62))<.3?[78,20,16]:c}};
   turn(m,[[0,6.6],[5.6,9],[5.9,9.7],[6.6,9.6]],11,red,{cap:false,seed:4,j:.35});turn(m,[[6.6,9.6],[6.4,8.6],[2.4,7],[2.3,.1]],11,{c:[126,34,27],j:.2},{cap:false,seed:4,j:.35});
   const nut=(x,y,z,a,i)=>{for(const k of [-1,1]){const X=x+Math.cos(a)*k*1.25,Z=z+Math.sin(a)*k*1.25,Y=y+k*wob(i,8)*1.2,R=k>0?1.55:1.75;
     turn(m,[[Y-R*.8,.4],[Y-R*.2,R],[Y+R*.45,R*.85],[Y+R*.85,.3]],6,{c:i%4===3?[176,120,68]:[208,160,98],j:.46,grain:.2},{x:X,z:Z,seed:i*3+k,j:.3})}};
+  // 닭다리: 울퉁불퉁한 튀김옷에 뼈 끝이 삐죽
+  const leg=(x,y,z,lean,i)=>{const b=h=>(h-y)*lean,o={x,z,bend:b,seed:i*7+2};
+    turn(m,[[y,1],[y+1.3,2.9],[y+3.6,3.1],[y+6,1.9],[y+7.6,1]],7,{c:i%2?[178,96,34]:[198,116,42],j:.5,grain:.34,f:(q,c)=>hash(Math.floor(q[0]*1.6),Math.floor(q[1]*1.6)+i)>.84?[232,170,86]:c},{...o,j:1.1});
+    turn(m,[[y+7.3,.65],[y+9.4,.6],[y+9.9,1.1],[y+10.8,.8]],5,{c:[236,222,194],j:.2},{...o,j:.15})};
+  // 완두콩: 콩알 세 개가 비치는 꼬투리
+  const pod=(x,y,z,a,i)=>{for(const k of [-1,0,1]){const X=x+Math.cos(a)*k*1.8,Z=z+Math.sin(a)*k*1.8,Y=y+k*wob(i,8)*1.6,R=k?1.25:1.6;
+    turn(m,[[Y-R*.8,.4],[Y-R*.2,R],[Y+R*.45,R*.85],[Y+R*.85,.3]],6,{c:i%3===2?[86,124,44]:[122,162,62],j:.42,grain:.12},{x:X,z:Z,seed:i*3+k+90,j:.2})}};
+  if(drinkIndex===1){leg(-4.8,4.2,.4,-.42,1);leg(4.9,4.2,.2,.45,2);leg(-1,4.8,-2.6,-.08,3);leg(1.2,3.6,3.2,.2,4);return bake(m)}
+  if(drinkIndex===2){for(let i=0;i<8;i++){const a=i/8*Math.PI*2;pod(Math.cos(a)*5.6,6.3+wob(i,1),Math.sin(a)*5.2,a+1.1+wob(i,2),i)}
+    for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.6;pod(Math.cos(a)*2.6,8.2+wob(i,5),Math.sin(a)*2.4,a+wob(i,6)*3,i+20)}pod(.2,9.9,.3,.5,31);return bake(m)}
   for(let i=0;i<9;i++){const a=i/9*Math.PI*2;nut(Math.cos(a)*6.3,6.4+wob(i,1),Math.sin(a)*5.8,a+1.2+wob(i,2),i)}
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.5;nut(Math.cos(a)*3,8.3+wob(i,5),Math.sin(a)*2.8,a+wob(i,6)*3,i+20)}
   nut(.3,10.1,.4,.4,31);
   return bake(m)});
-const bagArt=()=>baked('bag',()=>{const m=mesh(),film={c:[238,238,230],a:.5,edge:.3,j:.4,grain:.05},strap={...film,a:.72};
+const bagArt=()=>baked('bag'+drinkIndex,()=>{const m=mesh(),film={c:[238,238,230],a:.5,edge:.3,j:.4,grain:.05},strap={...film,a:.72};
   // 과자 봉지: 위아래가 납작하게 눌린 베개 모양
-  const foil={c:[222,150,42],j:.42,grain:.07,f:([x,y],c)=>{const u=(x+3.6)+(y-11)*.12;return y>18.6||y<3.6?[236,206,130]:Math.abs(y-14.2+u*.35)<1.5?[190,48,34]:u*u+(y-8.6)**2<6?[244,222,160]:c}};
+  const beer=drinkIndex===1,foil={c:beer?[196,58,40]:[222,150,42],j:.42,grain:.07,f:([x,y],c)=>{const u=(x+3.6)+(y-11)*.12;return y>18.6||y<3.6?[236,206,130]:Math.abs(y-14.2+u*.35)<1.5?beer?[240,190,70]:[190,48,34]:u*u+(y-8.6)**2<6?[244,222,160]:c}};
   const pil=[[2,4.7,.3],[4,4.9,1.6],[10,4.7,2.5],[17,4.9,1.6],[19,5,.3],[20.6,4.9,.2]].map(([y,w,d],k)=>[-1,-.35,.35,1].map((u,i)=>[-3.6-(y-11)*.12+u*w+wob(k,i)*.3,y,-.6+(Math.abs(u)<1?d:0)]));
-  for(let k=1;k<pil.length;k++)for(let i=1;i<4;i++)quad(m,pil[k-1][i-1],pil[k-1][i],pil[k][i],pil[k][i-1],foil,(i+k)&1);
+  const pack=(dx,dy,t)=>{const q=pil.map(row=>row.map(([x,y,z])=>[x+dx,y+dy,z-Math.abs(dx)*.12]));for(let k=1;k<q.length;k++)for(let i=1;i<4;i++)quad(m,q[k-1][i-1],q[k-1][i],q[k][i],q[k][i-1],t,(i+k)&1)};
+  // 어묵꼬치: 접어서 꿴 납작한 어묵
+  const skewer=(x,y,lean,i)=>{const b=h=>h*lean,o={x,z:-.4-i*.5,bend:b,cap:false};
+    turn(m,[[1,.42],[y+5.2,.42]],4,{c:[196,154,96]},{...o,seed:i,j:0});
+    turn(m,[[y-9,1.1],[y-7.6,2.7],[y-6.2,1.7],[y-4.6,2.9],[y-3,1.7],[y-1.4,2.8],[y,1.7],[y+1.4,2.6],[y+2.6,.8]],6,{c:[212,158,92],j:.42,grain:.2,f:(q,c)=>hash(Math.floor(q[0]*1.4),Math.floor(q[1]*1.4)+i)>.82?[176,112,54]:c},{...o,seed:i+40,j:.35,sz:.6})};
+  if(drinkIndex===2){skewer(-4.6,19.5,-.05,1);skewer(.6,21.5,.06,2);skewer(4.6,18,.16,3)}
+  else pack(0,0,foil);
+  if(beer)pack(7.4,-.8,{...foil,c:[72,112,146],f:([x,y],c)=>y>17.8||y<3?[214,220,214]:Math.abs(y-12.6)<1.3?[238,226,186]:c});
   // 마른오징어: 세모난 귀, 납작한 몸통, 늘어진 다리
   const sq={c:[204,142,86],j:.4,grain:.2,f:(o,c)=>hash(Math.floor(o[0]*1.3),Math.floor(o[1]*1.3))>.86?[232,194,146]:c},S=(x,y)=>{const a=-.2,X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);return[4+X,8.4+Y,-1.2+wob(Math.round(x*3+y*7),4)*.8]};
-  m.push([S(0,21),S(-5.9,14.4),S(0,15),sq],[S(0,21),S(5.9,14.4),S(0,15),sq],[S(-5.9,14.4),S(-1.9,13),S(0,15),sq],[S(5.9,14.4),S(1.9,13),S(0,15),sq]);
-  quad(m,S(-2,15),S(2,15),S(2.7,4),S(-2.7,4),sq);for(let i=0;i<5;i++){const x=-2.4+i*1.2;m.push([S(x-.55,4),S(x+.55,4),S(x+wob(i,2)*2,-2.6-wob(i,3)*2),sq])}
+  if(!drinkIndex){m.push([S(0,21),S(-5.9,14.4),S(0,15),sq],[S(0,21),S(5.9,14.4),S(0,15),sq],[S(-5.9,14.4),S(-1.9,13),S(0,15),sq],[S(5.9,14.4),S(1.9,13),S(0,15),sq]);
+  quad(m,S(-2,15),S(2,15),S(2.7,4),S(-2.7,4),sq);for(let i=0;i<5;i++){const x=-2.4+i*1.2;m.push([S(x-.55,4),S(x+.55,4),S(x+wob(i,2)*2,-2.6-wob(i,3)*2),sq])}}
   turn(m,[[0,8.2],[3.6,9.4],[8.4,8.9],[12.4,9.3],[14.8,8.5]],10,film,{cap:false,seed:15,j:1.9,sz:.5});
   for(const p of [[[-8,14],[-9.2,19.4],[-7.6,23.6],[-5.2,23.2],[-4,18.6],[-3.6,14]],[[3,14],[5.4,18.4],[8.6,19.8],[11,18.2],[10,15.4],[8.4,13]]])
     for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),u=(d-b)/L*.75,v=(a-c)/L*.75;quad(m,[a-u,b-v,3],[a+u,b+v,3],[c+u,d+v,3],[c-u,d-v,3],strap,i&1)}
@@ -779,7 +796,7 @@ setInterval(()=>{if(me.text&&!me.got&&!wait&&Date.now()-me.at>6*36e5){me.text=''
 /* ───────── 배치 바꾸기: 상 위의 물건을 끌어서 옮기고 고정한다 ───────── */
 // b는 물건이 놓인 바닥 위치, w·h는 잡는 영역, r은 상 밖으로 나가지 않게 하는 여유
 const THINGS=[
-  {k:'bag',name:'안주 봉투',b:BAG,w:24,h:30,r:9},{k:'basket',name:'땅콩 소쿠리',b:NUTS,w:20,h:16,r:7},
+  {k:'bag',name:'안주 봉투',b:BAG,w:24,h:30,r:9},{k:'basket',name:'안주 소쿠리',b:NUTS,w:20,h:16,r:7},
   {k:'bottle',name:'술병',b:FOOT,w:15,h:()=>pivot()+19,r:6},{k:'me',name:'내 잔',b:MY,w:16,h:()=>drinkIndex===1?17:14,r:5}];
 const spots=()=>Object.fromEntries(THINGS.map(t=>[t.k,[t.b.x,t.b.y].map(v=>Math.round(v*2)/2)]));
 function keepOn(t,x,y){const rx=42-t.r*.9,ry=11,u=(x-42)/rx,v=(y-109)/ry,d=Math.max(1,Math.hypot(u,v));t.b.x=42+u/d*rx;t.b.y=109+v/d*ry;
