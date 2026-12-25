@@ -126,30 +126,35 @@ body.mini #shuffle{color:#ff4528;background:#fffffff2;border:0;border-radius:50%
 #fix #f-ok{background:#f0c069;color:#2b1712;font-weight:700}
 #fix #f-ok:hover{background:#ffd489}
 @media(max-width:480px){#fix span{display:none}#fix{padding:8px}}
-/* 박스를 찢어 만든 쪽지 */
-body.mini #bub,body.mini #note,body.mini #menu,body.mini header b,body.mini #clock{letter-spacing:-.01em;word-break:keep-all}
-body.mini #bub{font:600 15px/1.5 Pretendard,"Apple SD Gothic Neo",sans-serif;color:#231d1a;background:none;box-shadow:none;border-radius:0;padding:12px 17px 13px;rotate:-1.1deg;filter:drop-shadow(1px 3px 2px #2b1d1055)}
-body.mini #bub::before{left:0;top:0;width:100%;height:100%;margin:0;z-index:-1;box-shadow:none;background:linear-gradient(#ead4ab,#ead4ab) 0 0/100% 3px no-repeat,repeating-linear-gradient(90deg,#0000 0 6px,#8a663522 6px 8px),#c9a36d;clip-path:polygon(0 5%,9% 1%,21% 5%,34% 0,48% 4%,63% 1%,77% 5%,90% 0,100% 6%,98.6% 30%,100% 55%,98.8% 80%,100% 96%,88% 100%,72% 96%,57% 100%,41% 96.5%,26% 100%,11% 96%,1% 100%,1.2% 72%,0 48%,1.4% 25%)}
-body.mini #bub::after{left:var(--t,50%);top:calc(100% - 3px);width:15px;height:12px;margin-left:-8px;box-shadow:none;background:#c9a36d;clip-path:polygon(0 0,100% 0,62% 100%)}
-body.mini #bub small{font:500 12.5px/1.5 Pretendard,sans-serif;color:#a5301f}
-body.mini #bub textarea{font:600 15px/24px Pretendard,"Apple SD Gothic Neo",sans-serif}
-body.mini #bub textarea::placeholder{color:#6f5436}
-body.mini #bub .more{color:#5e3f22}
-body.mini #bub .acts button{background:#efe3c6;transform:rotate(.6deg);padding:3px 12px}
-body.mini #bub .acts button+button{transform:rotate(-.9deg)}
-body.mini #shuffle{color:#231d1a;background:#c9a36d;border-radius:0;box-shadow:none;font-weight:700;clip-path:polygon(4% 8%,30% 0,62% 6%,96% 2%,100% 40%,94% 70%,98% 96%,64% 100%,36% 94%,6% 100%,0 62%,6% 34%)}
-body.mini #shuffle:hover{background:#dcb981}
-
+/* 메모장에서 뜯어낸 종이 쪽지 */
+:root{--rip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='10'%3E%3Cpath d='M0 10L0 5.2L1.8 3.5L3.5 5.3L6.5 2.7L10.1 6.1L13.0 4.9L14.9 2.8L17.6 3.0L19.5 3.7L21.2 4.6L23.6 6.1L26.3 5.6L28.9 5.9L31.4 4.7L35.0 7.6L38.3 6.9L40.5 5.3L42.7 4.9L45.9 6.2L49.2 5.8L52.7 7.1L54.3 4.6L57.7 5.2L61.3 4.5L63.1 5.2L66.2 3.5L68.0 3.6L71.5 5.2L73.3 3.4L75.1 2.7L78.3 3.2L81.1 4.2L83.0 5.2L84.8 4.9L86.6 4.1L88.7 3.6L92.2 5.6L94.4 5.9L96.4 4.2L99.8 5.1L101.5 6.4L103.5 3.8L106.7 4.1L108.9 3.3L110.6 5.1L112.7 5.2L115.0 4.5L118.6 4.2L121.3 5.3L123.3 2.6L126.7 4.6L128.8 2.2L131.9 4.6L133.9 4.4L137.3 3.2L139.7 1.6L141.3 4.9L143.4 4.1L145.5 4.7L148.3 3.0L150.2 4.7L151.9 3.0L154.6 5.5L157.5 3.7L160.9 3.3L162.5 3.6L165.0 2.8L167.0 3.9L169.7 3.0L172.0 5.7L175.6 4.8L178.6 4.5L180 5.2L180 10Z'/%3E%3C/svg%3E");--fray:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='13'%3E%3Cpath d='M0 0L180 0L180 7.5L178.6 7.0L175.6 7.8L172.0 9.3L169.7 6.1L167.0 8.2L165.0 7.2L162.5 7.7L160.9 6.5L157.5 6.4L154.6 9.3L151.9 6.0L150.2 9.0L148.3 6.3L145.5 8.5L143.4 8.5L141.3 7.5L139.7 4.3L137.3 7.0L133.9 7.3L131.9 6.8L128.8 5.0L126.7 9.0L123.3 6.3L121.3 8.7L118.6 8.1L115.0 7.3L112.7 8.6L110.6 8.7L108.9 5.6L106.7 8.1L103.5 6.2L101.5 10.6L99.8 8.4L96.4 7.8L94.4 9.9L92.2 8.7L88.7 7.5L86.6 8.4L84.8 9.5L83.0 8.9L81.1 6.6L78.3 6.9L75.1 6.3L73.3 6.5L71.5 8.9L68.0 7.2L66.2 7.8L63.1 9.3L61.3 7.7L57.7 9.5L54.3 9.0L52.7 10.9L49.2 8.8L45.9 10.6L42.7 9.0L40.5 9.2L38.3 10.9L35.0 12.0L31.4 8.7L28.9 9.4L26.3 8.0L23.6 10.7L21.2 7.6L19.5 7.7L17.6 6.4L14.9 6.5L13.0 7.2L10.1 10.6L6.5 6.6L3.5 9.7L1.8 5.7L0 7.5Z' fill='%23fffefb'/%3E%3Cpath d='M0 8.0L1.8 6.2L3.5 10.2L6.5 7.1L10.1 11.1L13.0 7.7L14.9 7.0L17.6 6.9L19.5 8.2L21.2 8.1L23.6 11.2L26.3 8.5L28.9 9.9L31.4 9.2L35.0 12.5L38.3 11.4L40.5 9.7L42.7 9.5L45.9 11.1L49.2 9.3L52.7 11.4L54.3 9.5L57.7 10.0L61.3 8.2L63.1 9.8L66.2 8.3L68.0 7.7L71.5 9.4L73.3 7.0L75.1 6.8L78.3 7.4L81.1 7.1L83.0 9.4L84.8 10.0L86.6 8.9L88.7 8.0L92.2 9.2L94.4 10.4L96.4 8.3L99.8 8.9L101.5 11.1L103.5 6.7L106.7 8.6L108.9 6.1L110.6 9.2L112.7 9.1L115.0 7.8L118.6 8.6L121.3 9.2L123.3 6.8L126.7 9.5L128.8 5.5L131.9 7.3L133.9 7.8L137.3 7.5L139.7 4.8L141.3 8.0L143.4 9.0L145.5 9.0L148.3 6.8L150.2 9.5L151.9 6.5L154.6 9.8L157.5 6.9L160.9 7.0L162.5 8.2L165.0 7.7L167.0 8.7L169.7 6.6L172.0 9.8L175.6 8.3L178.6 7.5L180 8.0' fill='none' stroke='%23b9a883' stroke-opacity='.38' stroke-width='.7'/%3E%3C/svg%3E");--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42 .5' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .9 -.36'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)' opacity='.34'/%3E%3C/svg%3E")}
+body.mini #bub{font:500 15px/23px Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;word-break:keep-all;color:#2f2b27;background:none;box-shadow:none;border-radius:0;padding:17px 16px 9px;rotate:-.8deg;filter:drop-shadow(0 1px .5px #4a382433) drop-shadow(1px 5px 6px #3a2a1a3d)}
+body.mini #bub::before{left:0;top:0;width:100%;height:100%;margin:0;z-index:-1;box-shadow:none;border-radius:0 0 2px 2px;background:var(--fray) 0 0/180px 13px repeat-x,var(--grain),repeating-linear-gradient(#0000 0 22px,#8fb0c455 22px 23px) 0 16px/100% 100% no-repeat,linear-gradient(100deg,#fffaf0,#fbf3e0 70%,#f6ebd2);-webkit-mask:var(--rip) 0 0/180px 10px repeat-x,linear-gradient(#000 0 0) 0 9.5px/100% 100% no-repeat;mask:var(--rip) 0 0/180px 10px repeat-x,linear-gradient(#000 0 0) 0 9.5px/100% 100% no-repeat}
+body.mini #bub::after{left:var(--t,50%);top:calc(100% - 1px);width:14px;height:9px;margin-left:-7px;box-shadow:none;background:#f9f0db;clip-path:polygon(0 0,100% 0,56% 100%)}
+body.mini #bub.pop{animation:pop .2s ease-out}
+body.mini #bub.float{animation:flo 3.2s linear forwards}
+body.mini #bub small{font:500 12.5px/23px Pretendard,sans-serif;color:#9c4a34}
+body.mini #bub textarea{font:500 15px/23px Pretendard,"Apple SD Gothic Neo",sans-serif}
+@media(pointer:coarse){body.mini #bub textarea{font-size:16px}}
+body.mini #bub textarea::placeholder{color:#8d8172}
+body.mini #bub .more{height:23px;color:#8a7c6b}
+body.mini #bub .acts{margin:7px 0 4px}
+body.mini #bub .acts button{min-height:30px;padding:0 12px;border-radius:6px;background:#efe4cb;font-size:13px}
+body.mini #bub .acts button:hover{background:#e4d5b4}
+body.mini #shuffle{color:#4a433b;border:0;border-radius:0 0 2px 2px;box-shadow:none;background:var(--fray) 0 0/180px 13px repeat-x,#fbf3e0;font-weight:700;padding-top:5px;-webkit-mask:var(--rip) -40px 0/180px 10px repeat-x,linear-gradient(#000 0 0) 0 9.5px/100% 100% no-repeat;mask:var(--rip) -40px 0/180px 10px repeat-x,linear-gradient(#000 0 0) 0 9.5px/100% 100% no-repeat}
+body.mini #shuffle:hover{background:#fff}
 /* 데모 배경: 옥색 벽과 누런 장판 */
 body.mini{background:linear-gradient(#0000 calc(100% - 151px),#7b5f3f 0 calc(100% - 142px),#0000 0),repeating-linear-gradient(90deg,#0000 0 118px,#a07f4433 118px 120px) 0 100%/100% 142px no-repeat,linear-gradient(#cdb074,#d9bf86) 0 100%/100% 142px no-repeat,radial-gradient(60% 40% at 78% 12%,#e4e4c955,#0000),#a9bcae;color:#2c2824}
 body.mini header{background:#38352e}body.mini header b,body.mini #clock{font:600 15px Pretendard,sans-serif}
 body.mini #work{border-radius:3px;background:#fbfaf5;box-shadow:0 0 0 1px #5a564a66,3px 5px 0 #38352e33}
 body.mini #work h1{background:#e3dfd3;border-bottom:1px solid #b9b3a2}
 body.mini #work h1 i{background:#a19a88}
-body.mini #note{font:500 15px/1.6 Pretendard,"Apple SD Gothic Neo",sans-serif;overflow:visible;border-radius:0;color:#231d1a;background:linear-gradient(#ead4ab,#ead4ab) 0 0/100% 4px no-repeat,repeating-linear-gradient(90deg,#0000 0 9px,#8a663520 9px 12px),#c9a36d;box-shadow:none;rotate:1.3deg;padding:26px 22px 20px;clip-path:polygon(0 1.5%,12% 0,27% 1.4%,41% .2%,60% 1.6%,78% 0,100% 1.2%,99.2% 22%,100% 47%,98.8% 71%,100% 99%,83% 98.4%,66% 100%,48% 98.6%,30% 100%,14% 98.4%,.6% 100%,1.2% 74%,0 50%,1% 24%)}
+body.mini #note{font:500 15px/24px Pretendard,"Apple SD Gothic Neo",sans-serif;overflow:visible;border-radius:0;color:#2f2b27;background:none;box-shadow:none;rotate:1.1deg;padding:27px 22px 18px;filter:drop-shadow(0 1px .5px #4a382433) drop-shadow(2px 7px 9px #3a2a1a33)}
+body.mini #note::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:0 0 2px 2px;background:var(--fray) 0 0/180px 13px repeat-x,var(--grain),repeating-linear-gradient(#0000 0 23px,#8fb0c455 23px 24px) 0 26px/100% 100% no-repeat,linear-gradient(100deg,#fffaf0,#fbf3e0 70%,#f6ebd2);-webkit-mask:var(--rip) 0 0/180px 10px repeat-x,linear-gradient(#000 0 0) 0 9.5px/100% 100% no-repeat;mask:var(--rip) 0 0/180px 10px repeat-x,linear-gradient(#000 0 0) 0 9.5px/100% 100% no-repeat}
+body.mini #note dl{position:relative}body.mini #note dd{margin:0}
 body.mini #note dt{color:#8f2718;font-weight:700}
 body.mini #menu{font:500 15px/1.4 Pretendard,sans-serif;background:#e9dcbc;box-shadow:0 0 0 1px #6b563a,3px 4px 0 #38352e44}
-@media(max-width:860px){body.mini #note{font-size:14px;padding:14px 16px}}
+@media(max-width:860px){body.mini #note{font-size:14px;padding:20px 14px 10px}}
 </style>
 <canvas id="cv" width="360" height="150" aria-hidden="true"></canvas>
 <div id="hits">
@@ -814,7 +819,7 @@ function write(){
   if(remaining()){say(cooldownText(),myX(),MY.y-19,2300);return}
   const b=show('write',myX(),MY.y-19),ta=document.createElement('textarea'),sm=document.createElement('small');
   ta.id='say';ta.rows=1;ta.value=bub.draft||me.text;ta.placeholder='혼잣말…';ta.setAttribute('aria-label','혼잣말, 최대 60자');ta.enterKeyHint='done';sm.hidden=true;b.append(ta,sm);
-  const fit=()=>{ta.style.height='24px';ta.style.height=ta.scrollHeight+'px';const n=[...ta.value].length;sm.hidden=n<45;sm.textContent=n+' / 60';putBub()};
+  const fit=()=>{ta.style.height='23px';ta.style.height=ta.scrollHeight+'px';const n=[...ta.value].length;sm.hidden=n<45;sm.textContent=n+' / 60';putBub()};
   const cut=()=>{const c=[...ta.value.replace(/\n/g,' ')];if(c.length>60||/\n/.test(ta.value))ta.value=c.slice(0,60).join('')};
   ta.oninput=e=>{if(!e.isComposing)cut();fit()};ta.addEventListener('compositionend',()=>{cut();fit()});
   ta.onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;
