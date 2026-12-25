@@ -227,13 +227,14 @@ if(sv.guests?.length)people=sv.guests.map(([i,text])=>guest(LOOKS[i],text));
 if(now()-roundStart>=COOLDOWN)nextRound();
 else if(!people.length)freshPeople();
 let seats=[],open=false,ext=0,EXT=0,dir=-1,flip=0,lastTouch=performance.now();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drink:DRINKS[drinkIndex].name,spatial,S,pos,lay:spots(),
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drink:DRINKS[drinkIndex].name,spatial,S,pos,lay:JSON.stringify(spots())===JSON.stringify(SPOTS)?undefined:spots(), // 기본 배치 그대로면 저장하지 않는다
+    
   roundStart:roundStart-skew,pouredTexts:[...pouredTexts],
   guests:people.filter(p=>!p.gone).map(p=>[LOOKS.indexOf(p.look),p.text])}))}catch{}};
 const vv=()=>{const v=visualViewport;return{w:innerWidth,h:v?Math.min(innerHeight,v.height+v.offsetTop):innerHeight}};
 const M=x=>lerp(x,TW-x,ease(flip));        // 왼쪽 벽에 붙으면 배치를 좌우로 뒤집는다
 // 상 위 물건들의 기본 자리 [가로, 세로]. 여기 숫자를 바꾸면 모두의 기본 배치가 바뀐다
-const SPOTS={bag:[14,105],basket:[17,115.5],bottle:[36,110],me:[62,116]};
+const SPOTS={bag:[30,103],basket:[16,106],bottle:[45,114],me:[63.5,111.5]};
 const spot=k=>{const v=sv.lay?.[k],[x,y]=Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)?v:SPOTS[k];return{x,y}};
 const BAG=spot('bag'),NUTS=spot('basket'),FOOT=spot('bottle'),MY=spot('me'),HOME={x:FOOT.x,y:FOOT.y-15};
 let editing=false,moving=null;
