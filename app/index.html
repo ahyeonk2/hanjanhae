@@ -49,6 +49,16 @@ body.mini #kind{color:#ff4027;text-shadow:0 0 2px #fff;opacity:1}body.mini #shuf
 @keyframes no{25%{margin-left:-5px}75%{margin-left:5px}}
 </style>
 <style>
+/* 배치 바꾸기 */
+.move{z-index:15;cursor:grab;border:1.5px dashed #ffdf9e;border-radius:8px;background:#ffdf9e22;box-shadow:0 0 0 1px #3a1e1688}
+.move:hover,.move:focus-visible{background:#ffdf9e4d;outline:0}
+.move.on{cursor:grabbing;border-style:solid;background:#ffdf9e4d}
+#fix{z-index:16;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;background:#2b211c;color:#fbeed6;border-radius:10px;font:500 13px/1.3 Pretendard,"Apple SD Gothic Neo",sans-serif;white-space:nowrap;touch-action:auto}
+#fix button{min-height:34px;padding:0 12px;border-radius:7px;background:#4a3a31}
+#fix button:hover{background:#604c40}
+#fix #f-ok{background:#f0c069;color:#2b1712;font-weight:700}
+#fix #f-ok:hover{background:#ffd489}
+@media(max-width:480px){#fix span{display:none}#fix{padding:8px}}
 /* 박스를 찢어 만든 쪽지 */
 body.mini #bub,body.mini #note,body.mini #menu,body.mini header b,body.mini #clock{letter-spacing:-.01em;word-break:keep-all}
 body.mini #bub{font:600 15px/1.5 Pretendard,"Apple SD Gothic Neo",sans-serif;color:#231d1a;background:none;box-shadow:none;border-radius:0;padding:12px 17px 13px;rotate:-1.1deg;filter:drop-shadow(1px 3px 2px #2b1d1055)}
@@ -69,6 +79,7 @@ body.mini #kind{color:#b5301f;text-shadow:0 0 2px #fff8}
 <button class="hit" id="h-table" aria-label="테이블 펼치기"></button>
 <button class="hit glass" id="h-me" aria-label="내 술잔"></button>
 <button class="hit" id="h-bottle" aria-label="소주병, 끌어서 따르기" tabindex="-1"></button>
+<div class="hit" id="fix" role="group" aria-label="배치 바꾸기" hidden><span>물건을 끌어서 옮기세요</span><button id="f-back">처음 배치</button><button id="f-ok">고정</button></div>
 <button class="hit table-tool" id="shuffle" title="옆자리 새로고침" aria-label="옆자리 새로고침" hidden>↻</button>
 <button class="hit table-tool" id="kind" title="술 바꾸기"></button>
 </div>
@@ -216,12 +227,16 @@ if(sv.guests?.length)people=sv.guests.map(([i,text])=>guest(LOOKS[i],text));
 if(now()-roundStart>=COOLDOWN)nextRound();
 else if(!people.length)freshPeople();
 let seats=[],open=false,ext=0,EXT=0,dir=-1,flip=0,lastTouch=performance.now();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drink:DRINKS[drinkIndex].name,spatial,S,pos,
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drink:DRINKS[drinkIndex].name,spatial,S,pos,lay:spots(),
   roundStart:roundStart-skew,pouredTexts:[...pouredTexts],
   guests:people.filter(p=>!p.gone).map(p=>[LOOKS.indexOf(p.look),p.text])}))}catch{}};
 const vv=()=>{const v=visualViewport;return{w:innerWidth,h:v?Math.min(innerHeight,v.height+v.offsetTop):innerHeight}};
 const M=x=>lerp(x,TW-x,ease(flip));        // 왼쪽 벽에 붙으면 배치를 좌우로 뒤집는다
-const HOME={x:36,y:95},MY={x:62,y:116};
+// 상 위 물건들의 기본 자리 [가로, 세로]. 여기 숫자를 바꾸면 모두의 기본 배치가 바뀐다
+const SPOTS={bag:[14,105],basket:[17,115.5],bottle:[36,110],me:[62,116]};
+const spot=k=>{const v=sv.lay?.[k],[x,y]=Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)?v:SPOTS[k];return{x,y}};
+const BAG=spot('bag'),NUTS=spot('basket'),FOOT=spot('bottle'),MY=spot('me'),HOME={x:FOOT.x,y:FOOT.y-15};
+let editing=false,moving=null;
 const myX=()=>M(MY.x),side=()=>dir<0?1:-1;
 const seatX=i=>dir<0?-14-i*22:TW+14+i*22,seatY=i=>i%2?117:112;
 
@@ -281,7 +296,7 @@ function step(dt){
   if(!bot.held&&!bot.auto&&Math.hypot(bot.x-tx,bot.y-ty)<.4&&Math.abs(bot.a)<1&&Math.abs(bot.vx)+Math.abs(bot.vy)<3){bot.x=tx;bot.y=ty;bot.a=bot.vx=bot.vy=bot.va=0}
   if(bot.target){const [mx,my]=mouth(bot.x,bot.y,bot.a);stream(streams.mine,pourOK,mx,my+1,surfY(bot.target.p,seatY(bot.target.i)),dt)}else stream(streams.mine,false,0,0,0,dt);
   // 찾아온 병
-  if(!visit&&queue.length&&!bot.held&&!bot.auto&&bub.kind!=='write')visit={...queue.shift(),t:0};
+  if(!visit&&queue.length&&!editing&&!bot.held&&!bot.auto&&bub.kind!=='write')visit={...queue.shift(),t:0};
   if(visit){visit.t+=dt;stepVisit(dt)}else stream(streams.visit,false,0,0,0,dt);
   for(const g of[me,...people]){g.slosh*=Math.exp(-dt*2.2);if(g.glow)g.glow=Math.max(.35,g.glow-dt*.25)}
   drops=drops.filter(d=>{d.vy+=150*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;return(d.l-=dt)>0});
@@ -475,8 +490,6 @@ function table3D(){
   $('shuffle').style.opacity=bot.auto||bot.held||Math.abs(bot.a)>4?0:1; // 따르는 병을 가리지 않게
   oval((l+r)/2,132.6,(r-l)*.5,4.6,'rgba(30,16,12,.16)');oval((l+r)/2,132.4,(r-l)*.43,3.3,'rgba(30,16,12,.2)');
   put(clayTable(l,r),0,109);
-  shadow(M(15),105.6,11,3);put(bagArt(),M(14),105);
-  shadow(M(17)+1,116.4,10.5,3);put(basketArt(),M(17),115.6);
 }
 function cup3D(g,x,y,alpha){
   cx.save();cx.globalAlpha=alpha;
@@ -490,11 +503,13 @@ function draw3D(){
   cx.setTransform(k,0,0,k,CX*k,0);cx.clearRect(-CX,0,W,H);
   table3D();
   const loose=bot.held||bot.auto||Math.abs(bot.y-HOME.y)>.5||Math.abs(bot.a)>1;
-  if(!loose){
-    shadow(bot.x+2.4,110.4,8.6,2.6);put(bottle(drinkIndex,0),bot.x,bot.y)
-  }
-  seats.forEach((p,i)=>{if(vis(i)&&!p.gone)cup3D(p,seatX(i),seatY(i)-8*(1-inn(i)),inn(i))});
-  cup3D(me,myX(),MY.y,1);
+  const on=[
+    {y:BAG.y,f:()=>{shadow(M(BAG.x)+1,BAG.y+.6,11,3);put(bagArt(),M(BAG.x),BAG.y)}},
+    {y:NUTS.y,f:()=>{shadow(M(NUTS.x)+1,NUTS.y+.8,10.5,3);put(basketArt(),M(NUTS.x),NUTS.y)}},
+    {y:MY.y,f:()=>cup3D(me,myX(),MY.y,1)},
+    ...seats.map((p,i)=>({y:seatY(i),f:()=>vis(i)&&!p.gone&&cup3D(p,seatX(i),seatY(i)-8*(1-inn(i)),inn(i))}))];
+  if(!loose)on.push({y:FOOT.y,f:()=>{shadow(bot.x+2.4,bot.y+15.4,8.6,2.6);put(bottle(drinkIndex,0),bot.x,bot.y)}});
+  on.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   for(const st of [streams.mine,streams.visit])if(st.on&&st.head>st.tail){
     cx.beginPath();cx.moveTo(st.x,st.tail);
     cx.quadraticCurveTo(st.x+.5*Math.sin(T*26),(st.head+st.tail)/2,st.x,st.head);
@@ -510,6 +525,7 @@ function draw3D(){
   }
 }
 function setStyle(use3D){
+  if(editing)arrange(false);
   spatial=use3D;document.body.classList.toggle('mini',spatial);const k=spatial?K:1;
   cv.width=W*k;cv.height=H*k;cv.style.imageRendering='pixelated';
   if($('m-style'))$('m-style').textContent=spatial?'도트로 보기':'진흙으로 보기';
@@ -529,7 +545,7 @@ function draw(){
   // 다리
   for(const x of[-ll+5,TW+rr-9])for(let y=126;y<134;y++)for(let i=0;i<4;i++)P(x+i,y,WOOD[i===0?0:i===3?0:y<128?1:i===1?3:2]);
   // 상판
-  const obj=[{x:M(HOME.x),y:110,r:7,on:!bot.held&&!bot.auto&&Math.abs(bot.y-HOME.y)<6},{x:myX(),y:MY.y,r:6,g:me,on:1},...seats.map((p,i)=>({x:seatX(i),y:seatY(i),r:6,g:p,on:vis(i)&&!p.gone}))].filter(o=>o.on);
+  const obj=[{x:M(HOME.x),y:HOME.y+15,r:7,on:!bot.held&&!bot.auto&&Math.abs(bot.y-HOME.y)<6},{x:myX(),y:MY.y,r:6,g:me,on:1},...seats.map((p,i)=>({x:seatX(i),y:seatY(i),r:6,g:p,on:vis(i)&&!p.gone}))].filter(o=>o.on);
   const L0=-ll,R0=TW+rr;
   for(let y=100;y<=121;y++){const t=(y-100)/21,l=Math.round(L0+5*(1-t)),r=Math.round(R0-1-5*(1-t));
     const bd=y<104?0:y<109?1:y<115?2:3,seam=y===104||y===109||y===115;
@@ -550,7 +566,7 @@ function draw(){
   // 잔들, 병
   const list=[{y:MY.y,f:()=>glass(me,myX(),MY.y,null,!!me.text)},...seats.map((p,i)=>({y:seatY(i),f:()=>vis(i)&&!p.gone&&glass(p,seatX(i),seatY(i)-Math.round(8*(1-inn(i))),p.look,!!p.text,inn(i))}))];
   const loose=bot.held||bot.auto||Math.abs(bot.y-HOME.y)>.5||Math.abs(bot.a)>1;
-  if(!loose)list.push({y:110,f:()=>drawBottle(bottles[drinkIndex].mine,bot.x,bot.y,0)});
+  if(!loose)list.push({y:HOME.y+15,f:()=>drawBottle(bottles[drinkIndex].mine,bot.x,bot.y,0)});
   list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   drawStream(streams.mine);drawStream(streams.visit);
   if(loose)drawBottle(bottles[drinkIndex].mine,bot.x,bot.y,bot.a);
@@ -615,10 +631,12 @@ function layout(){
   pos.x=clamp(pos.x,4,Math.max(4,w.w-TW*S-4));pos.y=clamp(pos.y,90*S,w.h-4);
   Object.assign(cv.style,{width:W*S+'px',height:H*S+'px',left:pos.x-CX*S+'px',top:gy()-136*S+'px'});
   const L=dir<0?-ext:0,R=dir<0?0:ext;
-  place($('h-table'),L,100,TW+L*-1+R,34);place($('h-me'),myX()-9,98,18,21);place($('h-bottle'),M(HOME.x)-10,HOME.y-pivot()-2,20,pivot()+19);
-  $('shuffle').hidden=!open;
+  place($('h-table'),L,100,TW+L*-1+R,34);place($('h-me'),myX()-9,MY.y-18,18,21);place($('h-bottle'),M(HOME.x)-10,HOME.y-pivot()-2,20,pivot()+19);
+  $('shuffle').hidden=!open||editing;$('kind').hidden=editing;
   place($('shuffle'),M(-14)-8,74,16,15);
-  place($('kind'),M(spatial?48:21)-7,80,14,15);
+  place($('kind'),M(HOME.x+(spatial?12:-15))-7,HOME.y-15,14,15);
+  if(editing){for(const t of THINGS)if(t.el?.isConnected){const h=typeof t.h==='function'?t.h():t.h;place(t.el,M(t.b.x)-t.w/2,t.b.y-h+3,t.w,h);t.el.style.zIndex=15+Math.round(t.b.y-90)}
+    const f=$('fix'),v=vv();f.style.zIndex=60;f.style.left=clamp(pos.x+TW*S/2-f.offsetWidth/2,8,Math.max(8,innerWidth-f.offsetWidth-8))+'px';f.style.top=Math.max(8,gy()-(136-58)*S-f.offsetHeight-10)+'px'}
   $('shuffle').style.fontSize=9*S+'px';$('kind').style.fontSize=9*S+'px';
   const hits=$('hits');hits.querySelectorAll('.other').forEach(e=>{if(!seats.some(p=>'o'+p.id===e.id&&!p.gone)||!open)e.remove()});
   if(open)seats.forEach((p,i)=>{if(p.gone)return;let e=$('o'+p.id);if(!e){e=document.createElement('button');e.id='o'+p.id;e.className='hit glass other';e.setAttribute('aria-label','다른 사람의 술잔');
@@ -673,7 +691,7 @@ function hide(){clearTimeout(bt);if(bub.kind==='write'){bub.draft=$('say')?.valu
 const closeSoon=(ms=320)=>{clearTimeout(bt);if(bub.kind!=='write'&&bub.kind!=='care')bt=setTimeout(hide,ms)};
 function say(t,x,y,ms){const b=show('say',x,y);line(b,t);putBub();bt=setTimeout(hide,ms)}
 function ago(t){const m=Math.round((now()-t)/6e4);return m<1?'방금 전':m<60?m+'분 전':Math.round(m/60)+'시간 전'}
-function peekMe(){if(bub.kind==='write'||bub.kind==='care'||bot.held||drinking.has(me)||!me.text&&!me.got&&!remaining())return;const b=show('me',myX(),97);if(me.text)line(b,me.text);if(me.got&&me.lvl>.5)line(b,ago(me.got)+', 누군가 한 잔 따라두고 갔어요','small');if(remaining())line(b,cooldownText(),'small');putBub()}
+function peekMe(){if(bub.kind==='write'||bub.kind==='care'||bot.held||drinking.has(me)||!me.text&&!me.got&&!remaining())return;const b=show('me',myX(),MY.y-19);if(me.text)line(b,me.text);if(me.got&&me.lvl>.5)line(b,ago(me.got)+', 누군가 한 잔 따라두고 갔어요','small');if(remaining())line(b,cooldownText(),'small');putBub()}
 function peek(p,y){if(bub.kind==='write'||bub.kind==='care')return;const i=seats.indexOf(p);if(i<0||bub.p===p&&!$('bub').hidden){clearTimeout(bt);return}
   const b=show('peek',seatX(i),y||seatY(i)-18);bub.p=p;
   if(!p.text){line(b,'…');putBub();return}
@@ -687,8 +705,8 @@ $('bub').onclick=()=>{if(bub.kind==='care')hide()};
 const TARGET=/@\S|https?:|www\.|01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|죽여\s?버|죽일\s?거|찾아가서|(너|니|네)\s?(가|는|네)?\s?(뒤져|죽어)/;
 const HURT=/죽고\s?싶|자살|자해|살기\s?싫|사라지고\s?싶/;
 function write(){
-  if(remaining()){say(cooldownText(),myX(),97,2300);return}
-  const b=show('write',myX(),97),ta=document.createElement('textarea'),sm=document.createElement('small');
+  if(remaining()){say(cooldownText(),myX(),MY.y-19,2300);return}
+  const b=show('write',myX(),MY.y-19),ta=document.createElement('textarea'),sm=document.createElement('small');
   ta.id='say';ta.rows=1;ta.value=bub.draft||me.text;ta.placeholder='혼잣말…';ta.setAttribute('aria-label','혼잣말, 최대 60자');ta.enterKeyHint='done';sm.hidden=true;b.append(ta,sm);
   const fit=()=>{ta.style.height='24px';ta.style.height=ta.scrollHeight+'px';const n=[...ta.value].length;sm.hidden=n<45;sm.textContent=n+' / 60';putBub()};
   const cut=()=>{const c=[...ta.value.replace(/\n/g,' ')];if(c.length>60||/\n/.test(ta.value))ta.value=c.slice(0,60).join('')};
@@ -699,8 +717,8 @@ function write(){
       if(TARGET.test(v)){sm.hidden=false;sm.textContent='누군가를 향한 말이나 연락처는 남길 수 없어요';b.className='';void b.offsetWidth;b.className='no';putBub();return}
       ta.onblur=null;if(!v){hide();bub.draft='';return}desk.focus(false);bub.draft='';
       postedAt=me.at=now();me.text=v;save();
-      const f=show('float',myX(),97,'float');line(f,v);putBub();ta.blur();
-      bt=setTimeout(()=>{hide();if(HURT.test(v)){const c=show('care',myX(),97);line(c,'오늘 밤이 많이 힘든가요. 혼자 견디기 어려우면 109로 전화해 주세요. 24시간 열려 있어요.');line(c,'나에게만 보여요. 누르면 닫혀요.','small');putBub()}},3200);
+      const f=show('float',myX(),MY.y-19,'float');line(f,v);putBub();ta.blur();
+      bt=setTimeout(()=>{hide();if(HURT.test(v)){const c=show('care',myX(),MY.y-19);line(c,'오늘 밤이 많이 힘든가요. 혼자 견디기 어려우면 109로 전화해 주세요. 24시간 열려 있어요.');line(c,'나에게만 보여요. 누르면 닫혀요.','small');putBub()}},3200);
       waitForSomeone()}};
   ta.onblur=()=>setTimeout(()=>{if(bub.kind==='write'&&bub.ta===ta)hide()},120);
   bub.ta=ta;fit();desk.focus(true);ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}
@@ -735,16 +753,17 @@ const dropTable=async()=>{if(!dr)return;const d=dr;dr=null;ht.classList.remove('
   const to=await desk.drop();if(to){pos.x=to.x-(d.x-d.px);pos.y=to.y-(d.y-d.py);if(open)toggle(false);setTimeout(()=>{setDir();layout();save()},60)}  // 다른 모니터에 내려놓은 경우
   if(!open)setDir();layout();save()};
 addEventListener('pointerup',dropTable,true);addEventListener('pointercancel',dropTable,true);
-ht.onclick=()=>{if(ht.dataset.skip){delete ht.dataset.skip;return}toggle()};
+ht.onclick=()=>{if(ht.dataset.skip){delete ht.dataset.skip;return}if(!editing)toggle()};
 const hm=$('h-me');hm.onpointerenter=e=>{if(e.pointerType==='mouse')peekMe()};hm.onpointerleave=()=>{if(bub.kind==='me')closeSoon()};
 hm.onclick=()=>{if(drinking.has(me)||visit?.mine||queue.some(q=>q.mine))return;lastTouch=performance.now();
-  if(me.lvl>.5){const g=me.got;drink(me,()=>{me.text='';me.got=me.at=0;bub.draft='';save()});hide();say(ago(g)+', 누군가 따라준 한 잔',myX(),84,2300)}else if(bub.kind!=='write')write()};
+  if(me.lvl>.5){const g=me.got;drink(me,()=>{me.text='';me.got=me.at=0;bub.draft='';save()});hide();say(ago(g)+', 누군가 따라준 한 잔',myX(),MY.y-32,2300)}else if(bub.kind!=='write')write()};
 
 addEventListener('pointerdown',e=>{if(!e.target.closest('.hit,#bub')&&['peek','me'].includes(bub.kind))hide()});
 /* 메뉴바 아이콘에서 오는 명령 */
 desk.on((cmd,v)=>{
   if(cmd==='show'){shown=v;hide();cv.hidden=$('hits').hidden=!v}
   if(cmd==='size'){toggle(false);ext=0;const r=innerWidth-pos.x-TW*S;S=v;if(dir<0)pos.x=innerWidth-TW*S-r;save();layout()}
+  if(cmd==='layout')arrange(true);
   if(cmd==='pour')pourMe();
   if(cmd==='quiet')pourMe(true);
   if(cmd==='reset'){hide();jobs.clear();queue=[];visit=null;wait=null;drinking.clear();hiddenTexts.clear();postedAt=drinkIndex=0;updateKind();Object.assign(me,{text:'',at:0,got:0,lvl:0,glow:0,lift:0});bub.draft='';toggle(false);seats=[];nextRound();pos=null;dir=-1;layout();save()}
@@ -755,6 +774,29 @@ let solid=false;const want=v=>{if(v!==solid)desk.solid(solid=v)};
 const over=e=>want(!!(bot.held||dr||document.elementFromPoint(e.clientX,e.clientY)?.closest('.hit,#bub')));
 addEventListener('mousemove',over);addEventListener('mouseup',e=>setTimeout(()=>over(e),30));document.addEventListener('mouseleave',()=>{if(!bot.held&&!dr)want(false)});
 setInterval(()=>{if(me.text&&!me.got&&!wait&&Date.now()-me.at>6*36e5){me.text='';me.at=0;save()}},6e4);
+
+/* ───────── 배치 바꾸기: 상 위의 물건을 끌어서 옮기고 고정한다 ───────── */
+// b는 물건이 놓인 바닥 위치, w·h는 잡는 영역, r은 상 밖으로 나가지 않게 하는 여유
+const THINGS=[
+  {k:'bag',name:'안주 봉투',b:BAG,w:24,h:30,r:9},{k:'basket',name:'땅콩 소쿠리',b:NUTS,w:20,h:16,r:7},
+  {k:'bottle',name:'술병',b:FOOT,w:15,h:()=>pivot()+19,r:6},{k:'me',name:'내 잔',b:MY,w:16,h:()=>drinkIndex===1?17:14,r:5}];
+const spots=()=>Object.fromEntries(THINGS.map(t=>[t.k,[t.b.x,t.b.y].map(v=>Math.round(v*2)/2)]));
+function keepOn(t,x,y){const rx=42-t.r*.9,ry=11,u=(x-42)/rx,v=(y-109)/ry,d=Math.max(1,Math.hypot(u,v));t.b.x=42+u/d*rx;t.b.y=109+v/d*ry;
+  if(t.k==='bottle'){HOME.x=FOOT.x;HOME.y=FOOT.y-15;Object.assign(bot,{x:M(HOME.x),y:HOME.y,vx:0,vy:0,va:0,a:0})}}
+function arrange(v){
+  if(editing===v||v&&(bot.held||bot.auto))return;editing=v;hide();lastTouch=performance.now();
+  document.querySelectorAll('.move').forEach(e=>e.remove());$('fix').hidden=!v;
+  if(v)for(const t of THINGS){if(!spatial&&(t.k==='bag'||t.k==='basket'))continue;
+    const e=t.el=document.createElement('button');e.className='hit move';e.setAttribute('aria-label',t.name+' 옮기기, 화살표 키로도 움직여요');e.title=t.name;
+    e.onpointerdown=ev=>{if(ev.button)return;ev.preventDefault();e.focus({preventScroll:true});const[x,y]=art(ev);moving={t,dx:M(t.b.x)-x,dy:t.b.y-y};e.classList.add('on')};
+    e.onkeydown=ev=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(!d)return;ev.preventDefault();keepOn(t,t.b.x+d[0]*(flip>.5?-1:1),t.b.y+d[1]);layout();draw()};
+    $('hits').append(e)}
+  layout();draw();if(!v)save()}
+addEventListener('pointermove',e=>{if(!moving)return;const[x,y]=art(e),X=x+moving.dx;keepOn(moving.t,flip>.5?TW-X:X,y+moving.dy);lastTouch=performance.now();layout();draw()},true);
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(!moving)return;moving.t.el.classList.remove('on');moving=null},true);
+$('f-ok').onclick=()=>arrange(false);
+$('f-back').onclick=()=>{for(const t of THINGS)keepOn(t,...SPOTS[t.k]);layout();draw()};
+addEventListener('keydown',e=>{if(editing&&e.key==='Escape')arrange(false)});
 
 addEventListener('resize',()=>{if(open)toggle(false);pos&&!sv.pos&&dir<0&&(pos=null);layout()});
 visualViewport?.addEventListener('resize',layout);visualViewport?.addEventListener('scroll',layout);
@@ -774,11 +816,11 @@ function loop(t){
   acc+=real;if(shown&&(busy||acc>.125)){let n=Math.min(.1,acc)/Math.ceil(Math.min(.1,acc)/.012);for(let s=Math.min(.1,acc);s>1e-4;s-=n)step(n);stepDrink(Math.min(.1,acc));acc=0;
     const mv=ext!==(open?EXT:0)||flip!==loop.f||ext!==loop.e;loop.f=flip;loop.e=ext;if(mv)layout();draw();
     if(bot.held&&bot.target){if(bub.p!==bot.target.p)peek(bot.target.p,70)}else if(bot.held&&bub.kind==='peek')hide()}
-  if(open&&!bot.held&&!bub.kind&&t-lastTouch>75000)toggle(false);
+  if(open&&!editing&&!bot.held&&!bub.kind&&t-lastTouch>75000)toggle(false);
   if(busy)requestAnimationFrame(loop);else idle=setTimeout(()=>{idle=0;requestAnimationFrame(loop)},115)}
 let idle=0;function kick(){if(idle){clearTimeout(idle);idle=0;requestAnimationFrame(loop)}}addEventListener('pointerdown',kick,true);
 layout();setDir();flip=dir>0?1:0;bot.x=M(HOME.x);setStyle(spatial);requestAnimationFrame(loop);
-if(!sv.S)setTimeout(()=>!bub.kind&&!open&&!me.text&&say('빈 잔을 눌러 한마디 남겨보세요',myX(),97,7000),1200);save();
+if(!sv.S)setTimeout(()=>!bub.kind&&!open&&!me.text&&say('빈 잔을 눌러 한마디 남겨보세요',myX(),MY.y-19,7000),1200);save();
 }
 </script>
 </body>
