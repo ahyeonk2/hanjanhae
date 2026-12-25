@@ -60,4 +60,5 @@ npm run package -- arm64     # 맥에서 dmg 만들기
 
 ## 글꼴
 
-[Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License 1.1)
+- [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License 1.1)
+- 술 라벨 글자: [Yeon Sung](https://fonts.google.com/specimen/Yeon+Sung), [Song Myung](https://fonts.google.com/specimen/Song+Myung) 윤곽선 (SIL Open Font License 1.1)
