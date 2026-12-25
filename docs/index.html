@@ -7,6 +7,7 @@
 <meta name="claude:search" content="한잔해, a miniature desktop companion demo in Korean. A tiny snack table with a glass and bottle floats over a pretend night-time desktop. Click the empty glass to leave a short anonymous mutter, click the table to widen it and read what others left, and drag the bottle to fill their glasses. Virtual pet style, cozy retro game look, simulated users.">
 <style>
 @font-face{font-family:G14;src:url(Galmuri14.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Magic;src:url(Gaegu-Bold.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:G11;src:url(Galmuri11.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--ink:#2b1712;--paper:#fff3d6;--line:#3a1e16;--red:#c2412a}
 *{box-sizing:border-box;min-width:0}
@@ -109,6 +110,32 @@ body.mini #kind{color:#ff4027;text-shadow:0 0 2px #fff;opacity:1}body.mini #shuf
 @keyframes no{25%{margin-left:-5px}75%{margin-left:5px}}
 #veil{position:fixed;inset:0;z-index:50;background:#0d0814;color:#d9b98f;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .7s steps(7)}
 #veil.on{opacity:1;pointer-events:auto}
+</style>
+<style>
+/* 박스를 찢어 매직으로 쓴 쪽지 */
+body.mini #bub,body.mini #note,body.mini #menu,body.mini header b,body.mini #clock{-webkit-text-stroke:.55px;letter-spacing:-.045em;word-spacing:-.12em;word-break:keep-all}
+body.mini #bub{font:700 19px/1.3 Magic,"Apple SD Gothic Neo",sans-serif;color:#231d1a;background:none;box-shadow:none;border-radius:0;padding:12px 17px 13px;rotate:-1.1deg;filter:drop-shadow(1px 3px 2px #2b1d1055)}
+body.mini #bub::before{left:0;top:0;width:100%;height:100%;margin:0;z-index:-1;box-shadow:none;background:linear-gradient(#ead4ab,#ead4ab) 0 0/100% 3px no-repeat,repeating-linear-gradient(90deg,#0000 0 6px,#8a663522 6px 8px),#c9a36d;clip-path:polygon(0 5%,9% 1%,21% 5%,34% 0,48% 4%,63% 1%,77% 5%,90% 0,100% 6%,98.6% 30%,100% 55%,98.8% 80%,100% 96%,88% 100%,72% 96%,57% 100%,41% 96.5%,26% 100%,11% 96%,1% 100%,1.2% 72%,0 48%,1.4% 25%)}
+body.mini #bub::after{left:var(--t,50%);top:calc(100% - 3px);width:15px;height:12px;margin-left:-8px;box-shadow:none;background:#c9a36d;clip-path:polygon(0 0,100% 0,62% 100%)}
+body.mini #bub small{font:700 15px/1.35 Magic,sans-serif;color:#a5301f}
+body.mini #bub textarea{font:700 19px/24px Magic,"Apple SD Gothic Neo",sans-serif}
+body.mini #bub textarea::placeholder{color:#6f5436}
+body.mini #bub .more{color:#5e3f22}
+body.mini #bub .acts button{background:#efe3c6;transform:rotate(.6deg);padding:3px 12px}
+body.mini #bub .acts button+button{transform:rotate(-.9deg)}
+body.mini #shuffle{color:#231d1a;background:#c9a36d;border-radius:0;box-shadow:none;font-weight:700;clip-path:polygon(4% 8%,30% 0,62% 6%,96% 2%,100% 40%,94% 70%,98% 96%,64% 100%,36% 94%,6% 100%,0 62%,6% 34%)}
+body.mini #shuffle:hover{background:#dcb981}
+body.mini #kind{color:#b5301f;text-shadow:0 0 2px #fff8}
+/* 데모 배경: 옥색 벽과 누런 장판 */
+body.mini{background:linear-gradient(#0000 calc(100% - 151px),#7b5f3f 0 calc(100% - 142px),#0000 0),repeating-linear-gradient(90deg,#0000 0 118px,#a07f4433 118px 120px) 0 100%/100% 142px no-repeat,linear-gradient(#cdb074,#d9bf86) 0 100%/100% 142px no-repeat,radial-gradient(60% 40% at 78% 12%,#e4e4c955,#0000),#a9bcae;color:#2c2824}
+body.mini header{background:#38352e}body.mini header b,body.mini #clock{font:700 20px Magic,sans-serif}
+body.mini #work{border-radius:3px;background:#fbfaf5;box-shadow:0 0 0 1px #5a564a66,3px 5px 0 #38352e33}
+body.mini #work h1{background:#e3dfd3;border-bottom:1px solid #b9b3a2}
+body.mini #work h1 i{background:#a19a88}
+body.mini #note{font:700 21px/1.25 Magic,"Apple SD Gothic Neo",sans-serif;overflow:visible;border-radius:0;color:#231d1a;background:linear-gradient(#ead4ab,#ead4ab) 0 0/100% 4px no-repeat,repeating-linear-gradient(90deg,#0000 0 9px,#8a663520 9px 12px),#c9a36d;box-shadow:none;rotate:1.3deg;padding:26px 22px 20px;clip-path:polygon(0 1.5%,12% 0,27% 1.4%,41% .2%,60% 1.6%,78% 0,100% 1.2%,99.2% 22%,100% 47%,98.8% 71%,100% 99%,83% 98.4%,66% 100%,48% 98.6%,30% 100%,14% 98.4%,.6% 100%,1.2% 74%,0 50%,1% 24%)}
+body.mini #note dt{color:#a5301f}
+body.mini #menu{font:700 18px/1.3 Magic,sans-serif;background:#e9dcbc;box-shadow:0 0 0 1px #6b563a,3px 4px 0 #38352e44}
+@media(max-width:860px){body.mini #note{font-size:17px;padding:14px 16px}}
 </style>
 <canvas id="cv" width="360" height="150" aria-hidden="true"></canvas>
 <div id="hits">
@@ -289,7 +316,7 @@ let visit=null,queue=[],drops=[],sparks=[],T=0;
 const streams={mine:{on:false,head:0,tail:0},visit:{on:false,head:0,tail:0}};
 const TILT=112,glassTop=(g,y)=>y-14;
 const pose=(gx,gy,s)=>{const r=-s*TILT*Math.PI/180;return{x:gx-pivot()*Math.sin(r),y:gy-14-8+pivot()*Math.cos(r)+0,a:-s*TILT}};
-const surfY=(g,y)=>spatial?y-(drinkIndex===1?6.5:1.7)-g.lvl*(drinkIndex===1?7.9:shapes[4+drinkIndex].at(-1)[0]-3.15):y-2-g.lvl*9.5;
+const surfY=(g,y)=>spatial&&mug(g)>=8?y-12.4:spatial?y-(drinkIndex===1?6.5:1.7)-g.lvl*(drinkIndex===1?7.9:shapes[4+drinkIndex].at(-1)[0]-3.15):y-2-g.lvl*9.5;
 
 function stream(st,on,x,y0,y1,dt){
   if(on){if(!st.on){st.on=true;st.head=y0;st.tail=y0;st.v=20}st.v+=420*dt;st.head=Math.min(y1,st.head+st.v*dt);st.tail=y0;st.x=x;st.end=y1}
@@ -375,17 +402,22 @@ const shapes=[
  [[0,5.92],[.45,5.95],[12.9,4.86],[13.8,4.54],[14,4.2]],
  [[0,4.75],[3,5.75],[5.2,6],[6.7,5.7],[8,4.5],[9,2.2],[9.6,.7],[13.8,.6],[14.3,1.15],[14.85,4.55],[15.3,4.55]],
  [[0,5.6],[.6,5.7],[14.4,5.5],[15,5.1]],
- [[0,5.45],[.6,5.45],[7.5,4.7],[10.8,3.95],[12,3.3],[12.9,3.3]]
+ [[0,5.45],[.6,5.45],[7.5,4.7],[10.8,3.95],[12,3.3],[12.9,3.3]],
+ [[0,6.1],[.5,6.35],[1.1,6.1],[14.4,4.5],[15,4.5]],
+ [[0,5.9],[.5,6],[1,5.6],[11,5.4],[12,4.9]],
+ [[0,6.2],[.7,6.3],[1.4,5.9],[13.4,4.7],[14,4.5]]
 ];
-const paints=[[115,198,69],[157,36,76],[140,68,24],[252,240,212]];
-const drinks=[[97,186,255],[161,14,54],[249,157,22],[209,237,254]];
+// 8부터는 속이 안 비치는 싸구려 컵: 종이컵, 스텐컵, 플라스틱 컵
+const CHEAP=[[236,230,214],[164,165,160],[201,128,110]];
+const paints=[[84,150,66],[157,36,76],[140,68,24],[252,240,212]];
+const drinks=[[128,190,226],[161,14,54],[249,157,22],[209,237,254]];
 // 직교 투영 광선과 원뿔대의 교점을 구해 가장 가까운 표면을 그린다.
 function lathe(id,turn,fill,scale){
   const rows=shapes[id],h=rows.at(-1)[0],w=20*scale,height=(h+6)*scale;
   const pixels=new Uint8ClampedArray(w*Math.ceil(height)*4);
   const pitch=.266*Math.cos(turn),sn=Math.sin(turn),cs=Math.cos(turn);
-  const cup=id>=4,kind=id%4,ceramic=kind===3;
-  const surface=h-(id===5?6.5:1.7)-fill*(id===5?7.9:h-3.15);
+  const cup=id>=4,cheap=id>=8,kind=cheap?drinkIndex:id%4,ceramic=kind===3&&!cheap;
+  const surface=h-(id===5?6.5:1.7)-fill*(id===5?7.9:cheap?h-1.2:h-3.15);
   const bands=rows.slice(1).map(([b,rb],j)=>{
     const [a,ra]=rows[j],slope=(rb-ra)/(b-a);
     return {a,b,ra,slope,min:a-.27*ra,max:b+.27*rb,n:1/Math.hypot(1,slope)}
@@ -411,9 +443,9 @@ function lathe(id,turn,fill,scale){
       let rgb,alpha=1,light=1,glint=0;
       if(dist<=rad&&depth>z){
         const edge=dist>rad-(ceramic?.7:.54);
-        if(edge)rgb=ceramic?[249,240,209]:[237,251,255];
+        if(edge)rgb=cheap?CHEAP[id-8].map(v=>Math.min(255,v*1.14)):ceramic?[249,240,209]:[237,251,255];
         else if(cup){
-          rgb=ceramic?[155,174,199]:[172,202,216];alpha=ceramic?1:.29;
+          rgb=cheap?CHEAP[id-8].map(v=>v*.68):ceramic?[155,174,199]:[172,202,216];alpha=ceramic||cheap?1:.29;
           if(fill&&y>=surface-Math.abs(pitch)*rad){rgb=id===6?[255,241,206]:drinks[kind];alpha=.95}
         }else rgb=cap?paints[kind]:ceramic?[93,98,120]:[34,28,23];
       }else if(z>-90){
@@ -429,6 +461,12 @@ function lathe(id,turn,fill,scale){
           light=.57+.62*diffuse+.09*nz;glint*=.4;
           if(id===7?(t<.7||Math.abs(t-2)<.35||t>11.7):(t<1||Math.abs(t-12)<.38||Math.abs(t-26)<.56||t>29))rgb=[28,66,140];
           if(id===3&&x*x+(t-19)**2<13)rgb=[196,54,37];
+        }else if(cheap){
+          rgb=CHEAP[id-8];light=.56+.5*diffuse+.14*nz;glint*=id===9?.75:id===10?.3:.06;
+          if(id===8&&(Math.abs(t-6.2-Math.sin(x*1.1)*.5)<.55||Math.abs(t-8.4-Math.sin(x*1.1)*.5)<.3))rgb=[178,104,72];
+          if(id===9){light*=.9+.16*Math.sin(x*2.3);if(Math.abs(t-3.2)<.22||Math.abs(t-9.4)<.22)light*=.76}
+          if(id===10&&Math.floor(t*1.1)%3===0)light*=.92;
+          if(hash(Math.floor(x*4),Math.floor(t*4))>.965)light*=.86;
         }else if(cup){
           const thick=t>h-1.5||t<.45||id===5&&t>9;
           alpha=thick?.91:.54+fresnel*.38;
@@ -441,12 +479,14 @@ function lathe(id,turn,fill,scale){
           }
           glint+=thick?.18:.06;
         }else{
+          glint*=.58;
           if(t>h-1.55)light*=.66;
+          if(kind===0&&(Math.abs(t-16.2)<.85||Math.abs(t-33.4)<1)&&hash(Math.floor(x*3.2),Math.floor(t*3.2))>.38)rgb=[163,190,146];
           if(t<3.3)light*=.7+.42*Math.cos(t*6);
           if(kind===1&&t<8.5)rgb=t<.6||t>7.75?[230,178,81]:[153,27,53];
           const badge=kind===2?x*x*1.6+(t-29)**2:0;
-          if(kind===0&&t>19&&t<30||kind===1&&t>21&&t<34&&Math.abs(x)<4.95||kind===2&&badge<42){
-            rgb=[250,241,206];light=.55+.58*diffuse+.11*nz;glint*=.18;
+          if(kind===0&&t>19&&t<30&&!(x>1.6&&t>31.6-x*1.15+hash(Math.floor(x*3),7)*.8)&&!(x<-3.4&&t<20.6)||kind===1&&t>21&&t<34&&Math.abs(x)<4.95||kind===2&&badge<42){
+            rgb=hash(Math.floor(x*2.4),Math.floor(t*2.4))>.8?[214,197,152]:[231,217,176];light=.55+.55*diffuse+.11*nz;glint*=.12;
             if(kind===0){
               if(x*x+(t-24)**2<7&&(x-1.3)**2+(t-23)**2>5)rgb=[235,84,41];
               if(t>27.2&&t<28&&Math.abs(x)<3)rgb=[22,96,62];
@@ -467,7 +507,7 @@ function lathe(id,turn,fill,scale){
 // 움직이는 병과 수위는 일정 각도 및 높이마다 한 번만 렌더링한다.
 const models=new Map();
 function renderVessel(id,x,y,deg=0,level=0,opacity=1){
-  const a=Math.round(deg/4)*4,fill=Math.round(level*32),key=id+'_'+a+'_'+fill;
+  const a=Math.round(deg/4)*4,fill=Math.round(level*32),key=id+'_'+a+'_'+fill+(id>=8?'_'+drinkIndex:'');
   const scale=6,r=a*Math.PI/180;
   let canvas=models.get(key);
   if(!canvas){
@@ -502,7 +542,7 @@ function soft(x,y,w,h,color){
   cx.save();cx.translate(x,y);cx.scale(w,h);
   oval(0,0,1,1,mist(0,0,1,[color,color.slice(0,7)+'00']));cx.restore()
 }
-// 다섯 잎 매화와 자개빛 잔받침
+// 상에 찍힌 꽃무늬
 function blossom(x,y,size,fill,heart){
   cx.save();cx.translate(x,y);cx.scale(size,size);
   for(let i=0;i<5;i++){
@@ -510,90 +550,170 @@ function blossom(x,y,size,fill,heart){
   }
   oval(0,0,.19,.19,heart);cx.restore()
 }
-function saucer(x,y,color){
-  cx.save();cx.translate(x,y-.5);cx.scale(1,.365);
-  const tint='rgb('+color.join(',')+')';
-  for(let i=0;i<10;i++){
-    cx.rotate(Math.PI/5);
-    oval(0,-6,3.21,3.4,tint)
-  }
-  oval(0,0,8.2,8.2,mist(-3,-2,12,['#ffffffe6','#ffffff8a','#ffffff39']));
-  cx.restore()
-}
-// 축소해도 읽히는 한글 스티커
+// 축소해도 읽히는 손글씨 상호
 function stamp(x,y,s,color){
   cx.save();cx.translate(x,y);cx.scale(s,s);
   ink('M2.6 0v.8 M0 1.8h5.1 M2.5 3a1.55 1.26 0 1 0 .01 0 M6.8 .3v6 M6.8 3h1.7 M1.6 6.9v1.9H7.5 M10.4 1h4.7 M12.75 1Q12.7 4 10 5.6 M12.6 3.3L15 5.3 M16.9 .4v6 M17 3h1.6 M11.6 6.9v1.9h6 M22 1v.8 M19.9 2.7h4.4 M22 4a1.82 1.85 0 1 0 .01 0 M25.5 .5v7.9 M25.5 4.5h2.5 M28 .3v8.6',color,1.02);
   cx.restore()
 }
-// 동네 슈퍼의 반투명 봉투. 포장 색은 비닐 안쪽으로만 비친다.
+/* ───────── 소탈한 술상: 있는 걸로 대충 차린 것처럼 ───────── */
+// 손으로 찢은 가장자리. 같은 seed면 항상 같은 모양이라 화면이 떨리지 않는다.
+function torn(x,y,w,h,seed,rough=.7){
+  const p=[],n=(a,b,c,d,k)=>{for(let i=0;i<k;i++){const t=i/k;p.push([a+(c-a)*t+(hash(seed+p.length,1)-.5)*rough,b+(d-b)*t+(hash(seed+p.length,2)-.5)*rough])}};
+  const a=Math.max(3,Math.round(w/2.6)),b=Math.max(2,Math.round(h/2.2));
+  n(x,y,x+w,y,a);n(x+w,y,x+w,y+h,b);n(x+w,y+h,x,y+h,a);n(x,y+h,x,y,b);
+  return 'M'+p.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+'Z'
+}
+// 골판지: 바랜 갈색, 골 자국, 찢긴 자리에 보이는 밝은 속지
+function cardboard(x,y,w,h,seed){
+  const d=torn(x,y,w,h,seed);
+  ink(d,'#c29a66');cx.save();cx.clip(new Path2D(d));
+  for(let i=x+.8;i<x+w;i+=1.5)ink('M'+i+' '+y+'v'+h,'#a67f4e55',.4);
+  ink(d,'#ead2a6',.9);cx.restore();
+  ink(d,'#7d5a3488',.22)
+}
+function tape(x,y,w,h,deg,color='#3f8f7c'){
+  cx.save();cx.translate(x,y);cx.rotate(deg);
+  let d='M'+(-w/2)+' '+(-h/2)+'H'+w/2;for(let i=1;i<=4;i++)d+='L'+(w/2+(i%2?-.45:.1))+' '+(-h/2+h*i/4);
+  d+='H'+(-w/2);for(let i=3;i>=0;i--)d+='L'+(-w/2+(i%2?.45:-.1))+' '+(-h/2+h*i/4);
+  ink(d+'Z',color+'e6');for(let i=-w/2+.9;i<w/2;i+=1.1)ink('M'+i+' '+(-h/2)+'v'+h,'#ffffff22',.28);
+  ink('M'+(-w/2+.4)+' '+(-h/2+.5)+'H'+(w/2-.5),'#ffffff44',.35);cx.restore()
+}
+// 잔 받침 대신 아무 종이나 찢어서 깔았다. 색 바랜 전단지로 자리를 구분한다.
+function scrap(x,y,color,own,seed){
+  cx.save();cx.translate(x,y);cx.scale(1,.42);cx.rotate(own?-.1:(hash(seed,8)-.5)*.7);
+  if(own)cardboard(-9,-8,18,16,41);
+  else{
+    const c=color.map((v,i)=>Math.round(v*.62+[214,200,176][i]*.38)),d=torn(-8.6,-7.8,17.2,15.6,seed*17+5,1.5);
+    ink(d,'rgb('+c+')');ink(d,'#fff6df99',.55);
+    ink('M-8 '+(hash(seed,3)*6-3)+'L8 '+(hash(seed,4)*6-3),'#0002',.5);
+    ink('M-6.5 5.2H-1M-6.5 6.5H2M3 -6H7','#3b2c2455',.6)
+  }
+  cx.restore()
+}
+// 얇아서 속이 다 비치고, 힘없이 주저앉은 슈퍼 봉투
 function marketBag(){
-  cx.save();cx.translate(M(14),111);cx.lineJoin=cx.lineCap='round';
-  soft(1,0,15,3.6,'#52516977');
-  const film=shade(-11,-4,10,-3,['#b1c6e1','#f5fcff','#e7f2fa','#ffffff','#c6d4e5']);
-  ink('M-9 -15Q-10 -30 -6 -31Q-2 -32 -3 -15 M3 -15Q3 -32 7 -32Q10 -32 9 -15',film,2.4);
-  ink('M-10 -16Q-6 -20 8 -19L10 -4L-10 -3Z','#bfcee1');
-  cx.save();cx.rotate(-.16);cx.fillStyle=shade(-5,0,4,0,['#ffd36d','#fff0ad','#ffb259']);cx.beginPath();cx.roundRect(-5,-22,10.5,13,1);cx.fill();
-  ink('M-4 -21H4.5','#e9973c',.62);cx.restore();
-  cx.save();cx.rotate(.16);cx.fillStyle=shade(-1,0,5,0,['#f9382e','#ff7362','#cb2821']);cx.beginPath();cx.roundRect(-1,-19.8,6.5,13,1);cx.fill();
-  ink('M-.4 -19L4.8 -19','#ffbd8c',.45);cx.restore();
-  const front='M-10 -17Q-9 -23 -7.8 -20Q-4 -14.8 5 -16.8Q8 -17 9 -21Q11 -16 10.5 -4Q10.6 0 7 0Q0 1.1 -8 -.3Q-11 -.5 -10 -17';
-  ink(front,shade(-10,0,11,0,['#b0c4db','#fffdf8f5','#f6fcfff8','#e2eaf3fa','#abbfd6']));
-  cx.save();cx.clip(new Path2D(front));
-  soft(-4,-12,7,8,'#ffb333ad');soft(4,-12,7,8,'#ff604eaa');soft(2,-3,6,5,'#70abff90');
-  ink('M-9 -17L-8 -3L-5 -.3M9 -2L8 -15M-8 -2L-5 -4','#ffffff9c',.46);cx.restore();
-  ink('M-9 -18Q-9 -31 -6 -31 M8 -18Q8 -30 7 -32','#fbffffe6',1.3);
-  ink('M-9 -18Q-2 -14.2 8 -17.7','#fffaf9cf',.68);
-  stamp(-5.3,-12,.38,'#da3024');
-  ink('M-4.5 -7.6H4.9M-2.8 -6.9q0 1.1 -1.3 1.45M-2.8 -6.9q0 1 1.35 1.45M-4.6 -4.9h3.8M-3.45 -4.9v1.35M-1.97 -4.9v1.35M.4 -6.65h2.45M.4 -4.2h2.45M.9 -6.55v2.35M2.3 -6.55v2.35M3 -5.6h1.16M4.16 -6.96v3.42','#d92624',.42);
+  cx.save();cx.translate(M(13),108);cx.lineJoin=cx.lineCap='round';
+  soft(1,.6,12,3,'#3b332a66');
+  // 손잡이 하나는 서 있고 하나는 옆으로 처졌다
+  ink('M-7.6 -15Q-9.6 -24 -7.2 -25.2Q-4.6 -26 -4 -15.6','#f4f3ea8c',1.5);ink('M-7.9 -15Q-9.9 -24.4 -7.2 -25.6','#fffffd',.3);
+  ink('M3 -15Q6 -21.6 9.4 -20.6Q12.6 -19 9.6 -14','#f4f3ea8c',1.5);ink('M3 -15.2Q6 -22 9.5 -21Q13 -19.4 10 -14','#fffffd',.3);
+  const body='M-9.4 -14.6L-7.4 -16.2L-5 -14.6L-2.6 -15.7L.4 -14.2L3 -15.6L6 -14.3L9.4 -15.2Q11 -9 9.8 -5.4Q11.4 -2.4 9 -.2L4 .5L-1 -.1L-6.4 .6Q-10.6 .2 -9.8 -3.6Q-10.8 -8 -9.4 -14.6Z';
+  cx.save();cx.clip(new Path2D(body));
+  cx.save();cx.rotate(-.2);cx.fillStyle='#d9a441';cx.fillRect(-5.4,-14.4,8.4,12.4);cx.fillStyle='#f0d38a';cx.fillRect(-4.6,-11,6.8,3);cx.restore();
+  cx.save();cx.rotate(.24);cx.fillStyle='#b8432f';cx.fillRect(-.6,-14.2,6.8,12);cx.fillStyle='#e0b48e';cx.fillRect(.4,-10.6,4.6,2.6);cx.restore();
+  ink(body,'#f1f0e6a8');
+  // 구김
+  ink('M-8.6 -13L-6.6 -8.6L-8.4 -4.4M-4.4 -14L-5.6 -9.6L-3 -6.2M1 -13.6L2.8 -9.8L.8 -5.8L2.6 -1M7.4 -14L5.6 -9.4L8.2 -6L6.6 -1.4M-7 -1.6L-2.6 -3.2L-.4 -1','#ffffffd9',.34);
+  ink('M-8 -12.4L-6 -8.2L-7.8 -3.6M1.6 -13L3.4 -9.4L1.4 -5.2M8 -13L6.2 -8.8L8.8 -5.4M-6.4 -1L-2.2 -2.6','#7c7a7055',.3);
+  cx.restore();
+  ink(body,'#fffffbcc',.32);ink(body,'#77736888',.14);
+  // 번져서 흐릿하게 찍힌 상호
+  cx.save();cx.rotate(-.05);cx.globalAlpha*=.72;stamp(-4.9,-10.4,.35,'#b5392c');
+  ink('M-4.2 -6.3H4.4','#b5392c',.32);cx.restore();
+  cx.restore()
+}
+// 구멍 숭숭한 빨간 플라스틱 소쿠리와 귤
+function basket(){
+  cx.save();cx.translate(M(14),119);cx.lineJoin=cx.lineCap='round';
+  soft(.6,.4,12,2.8,'#33241a77');
+  ink('M-10 -6.4L-7.4 -.6Q0 1.5 7.4 -.6L10 -6.4Z',shade(-10,0,10,0,['#a8392c','#d25542','#c84a39','#8e2c23']));
+  for(let r=0;r<3;r++)for(let i=-4;i<=4;i++){const y=-4.5+r*1.55,w=9.2-r*.85;if(Math.abs(i)<4||r<2)oval(i*w/4.6,y+1-.75*Math.pow(i/4.6,2),.42,.5,'#4d1712b0')}
+  oval(0,-6.5,10.2,2.7,'#7e251d');
+  const fruit=[[-5.6,-7.2,3],[5.7,-7.1,2.9],[0,-7.6,3.2],[-2.9,-9.7,3],[3.2,-9.6,2.8]];
+  for(const [x,y,r] of fruit){oval(x,y,r,r*.88,mist(x-1,y-1.2,r*1.6,['#f6ae4a','#e98a25','#b85c14']));
+    for(let i=0;i<6;i++)oval(x+(hash(i,x*9)-.5)*r*1.3,y+(hash(i,y*7)-.5)*r*1.1,.13,.13,'#a8500f77');oval(x+.2,y-r*.5,.36,.26,'#5e6b2c')}
+  ink('M-2.6 -11.2Q-1 -13.6 1.2 -12.8Q0 -11 -2.6 -11.2','#5f7a36');
+  ink('M-10.2 -6.5A10.2 2.7 0 0 0 10.2 -6.5','#e2705c',1.05);ink('M-9.4 -5.7Q-5 -3.9 -1 -3.9','#ffc7b466',.35);
+  // 까다 만 껍질
+  ink('M12.4 .9Q13.4 -1.3 15 -.3Q17 -1.2 17.2 .7Q15.8 2 14.6 1.2Q13.3 2.1 12.4 .9Z','#e2892f');ink('M13.2 .8Q14.8 -.1 16.4 .7','#f7dfb0',.6);
+  cx.restore()
+}
+// 이어 붙인 자리: 합판에 신문지를 깔았다
+function plank(l,r){
+  const w=r-l;if(w<1)return;
+  cx.save();cx.beginPath();cx.rect(l-1,90,w+2,50);cx.clip();
+  // 받침은 소주 궤짝
+  const crate=x=>{cx.save();cx.translate(x,0);cx.fillStyle=shade(0,125,0,135,['#2f6a45','#3d7f55','#22503a']);cx.fillRect(0,125,20,9.6);
+    for(let i=0;i<4;i++){cx.fillStyle='#16382acc';cx.fillRect(1.6+i*4.5,127.6,3.3,2);cx.fillRect(1.6+i*4.5,131,3.3,1.7)}ink('M0 126.4H20M0 134.2H20','#7fb08c77',.4);cx.restore()};
+  crate(flip>.5?r-24:l+4);
+  const top='M'+(l+(flip>.5?0:4))+' 98.6H'+(r-(flip>.5?4:0))+'L'+r+' 121H'+l+'Z';
+  ink(top,shade(0,98,0,121,['#a58a63','#bda077','#c9ad84']));
+  cx.save();cx.clip(new Path2D(top));
+  for(let i=0;i<9;i++){const y=100+i*2.5;ink('M'+l+' '+y+'q'+w*.25+' '+(hash(i,6)*2-1)+' '+w*.5+' 0t'+w*.5+' 0','#7d613e44',.35)}
+  // 신문지
+  const n=l+5,m=Math.max(4,w-9),paper=torn(n,100.6,m,17.8,77,.8);
+  ink(paper,'#d3cbb6');cx.clip(new Path2D(paper));
+  for(let c=0,x=n+1.6;x<n+m-3;x+=11.6,c++){
+    if(hash(c,51)>.45){cx.fillStyle='#4b463d77';cx.fillRect(x,101.8,9.6,1.1)}
+    for(let y=104;y<118;y+=1.25){const pic=hash(c,52)>.6&&y>106&&y<112;if(pic)continue;ink('M'+x+' '+y+'h'+(8+hash(c,y*8)*1.8),'#57504555',.42)}
+    if(hash(c,52)>.6){cx.fillStyle='#6d665966';cx.fillRect(x,106.2,9.4,5.2)}
+  }
+  ink('M'+n+' 109.6H'+(n+m),'#fffbe9aa',.4);ink('M'+n+' 110H'+(n+m),'#6b634f44',.35);
+  ink('M'+(n+m*.5)+' 100V119','#8b816b55',.4);soft(n+m*.3,113,7,2.4,'#7a5a2c33');
+  cx.restore();
+  // 합판 단면
+  cx.fillStyle='#8d6e47';cx.fillRect(l,121,w,4);ink('M'+l+' 122.2H'+r+'M'+l+' 123.6H'+r,'#d9bf94',.5);ink('M'+l+' 125H'+r,'#4c3922',.4);
+  for(let i=0;i<w/9;i++){const x=l+hash(i,61)*w;ink('M'+x+' 121l1.2 .1l.4 1','#e2cba3',.5)}
   cx.restore()
 }
 function table3D(){
-  const l=-ext*(1-flip),r=TW+ext*flip,w=r-l;
-  cx.save();cx.translate(l,0);cx.lineCap=cx.lineJoin='round';
-  soft(w/2,133,w*.62,6.4,'#39436746');
+  const l=-ext*(1-flip),r=TW+ext*flip,w=TW;
+  cx.lineCap=cx.lineJoin='round';
+  soft((l+r)/2,133.6,(r-l)*.56,4.6,'#2f262055');
+  plank(l,0);plank(TW,r);
+  // 접이식 다리. 한쪽이 짧아서 종이를 접어 괴었다
   for(const edge of [0,w]){
     cx.save();cx.translate(edge,0);if(edge)cx.scale(-1,1);
-    soft(9,134,11,2.4,'#3e304853');
-    ink('M6 121H21Q12 126 11 130Q10 132 13 132Q15 134 12 135L6 135Q2 134 5 130Q8 126 6 121',shade(4,128,15,133,['#ff9071','#fa492c','#bf1f2c','#88152b']));
+    ink('M10 121L7.4 '+(edge?134.4:132.2),'#6f2a20',3);ink('M9.6 121L7 '+(edge?134:132),'#b5493a',1.7);
+    ink('M8.9 125.5l-.5 2.2M8 130.4l-.2 .9','#9a988c',.9);
+    if(!edge){ink('M3.2 132.6L12 132L12.4 133.2L3.4 133.7Z','#cbb083');ink('M3.4 133.7L12.4 133.2L12.6 134.5L3 135Z','#a5875a');ink('M3.4 133.7L12.4 133.2','#6b5130',.25)}
     cx.restore()
   }
-  cx.beginPath();cx.roundRect(0,103,w,25,6);
-  cx.fillStyle=shade(0,118,0,128,['#728fa8','#f2faff','#cadbea','#8d9eb5']);cx.fill();
-  const top='M7 121 Q-1 121 .8 115 L5 100 Q6 96 12 96 H'+(w-12)+'q6 0 7 4l4.2 15q1.8 6 -6.2 6Z';
-  ink(top,shade(0,96,0,121,['#a7bfd1','#dceaf3','#f8fbf7','#b3c8df']));
-  ink(top,'#ffffffc9',.88);
+  // 옆면: 여기저기 찌그러진 얇은 양은
+  const rim='M1 115Q-.6 121 2.6 125.6Q5 127.6 9 127.2L24 127.4L31 126.5L44 127.3H'+(w-9)+'Q'+(w-4)+' 127.4 '+(w-2)+' 125Q'+(w+.6)+' 121 '+(w-1)+' 115Z';
+  ink(rim,shade(0,118,0,128,['#8f8872','#c2bba3','#a69e86','#746c57']));
+  const top='M7 121Q-.8 121 .9 115.2L5 100.4Q6 96.6 12 96.4L'+(w*.42)+' 96.2L'+(w*.5)+' 96.8L'+(w-12)+' 96.3Q'+(w-6)+' 96.4 '+(w-5)+' 100.4L'+(w-.8)+' 115.2Q'+(w+.8)+' 121 '+(w-7)+' 121Z';
+  ink(top,shade(0,96,w,121,['#a8a088','#c9c2aa','#b4ac93','#d0c9b2','#a59d84']));
   cx.save();cx.clip(new Path2D(top));
-  ink(top,'#eb6656',1.7);
-  ink(top,'#fff4df',.69);
+  // 닳아서 군데군데 끊긴 테두리 칠
+  cx.setLineDash([17,1.2,6,.7,24,2.6,9,1]);ink(top,'#a94a38cc',2.1);cx.setLineDash([]);
+  // 색 바랜 꽃무늬
+  cx.save();cx.globalAlpha*=.5;
+  for(const [x,y,s] of [[45,103,4.2],[53,107.5,2.8],[74,103,3.4],[29,117,3],[46,117.6,3.6]]){cx.save();cx.translate(M(x),y);cx.scale(1,.5);blossom(0,0,s,'#b8574a','#d9b65e');cx.restore()}
+  ink('M'+M(45)+' 103.6Q'+M(49)+' 107 '+M(53)+' 107.6M'+M(29)+' 117.4Q'+M(38)+' 119.6 '+M(46)+' 117.8','#66734d',.5);cx.restore();
+  // 찌그러진 자국
+  for(const [x,y,a] of [[25,101,4.6],[69,110,5],[49,112.6,3.4]]){soft(M(x),y,a,a*.36,'#5f583f66');soft(M(x)+.9,y+1.1,a*.8,a*.2,'#fffbe4aa')}
+  // 긁힌 자국과 술잔 자국
+  for(let i=0;i<26;i++){const x=4+hash(i,21)*76,y=98+hash(i,22)*22,a=(hash(i,23)-.5)*7;ink('M'+x+' '+y+'l'+(2+hash(i,24)*6)+' '+a*.32,i%3?'#fffdf08c':'#6a624a77',.2)}
+  for(const [x,y] of [[50,116.5],[72,117.4]]){cx.beginPath();cx.ellipse(M(x),y,5.2,1.9,0,.4,5.6);cx.lineWidth=.5;cx.strokeStyle='#7a6a4466';cx.stroke()}
+  for(let i=0;i<9;i++)oval(3+hash(i,31)*78,119.4+hash(i,32)*1.4,.3+hash(i,33)*.7,.35,'#8c5226aa');
   cx.restore();
-  cx.save();cx.translate(M(43)-l,124.3);cx.rotate(-.053);
-  cx.beginPath();cx.roundRect(-10,-2.65,20,5.3,1.45);cx.fillStyle='#ff3d28';cx.fill();
-  stamp(-5.9,-1.85,.42,'#fffdfa');cx.restore();
-  for(const x of [9,w-9]){
-    blossom(x,124,2.3,'#ff7e66','#fff7c4')
-  }
-  cx.restore();
-  cx.save();cx.translate(M(46),115);cx.scale(side()*.64,.41);
-  ink('M-11 8Q-2 6 8 -8M-3 5L-6 -3M1 1L7 2','#b2775777',.49);
-  blossom(-6,-4,3.9,'#ff735f','#ffe69b');
-  blossom(7,2,3.15,'#fdab8f','#fff6c0');
-  blossom(8,-8,2.55,'#ff5446','#fff6c0');
-  cx.restore();marketBag();
+  ink('M7 121Q-.8 121 .9 115.2M7 121H'+(w-7)+'Q'+(w+.8)+' 121 '+(w-.8)+' 115.2','#ece6d0bb',.55);
+  for(let i=0;i<12;i++)oval(4+hash(i,41)*76,124+hash(i,42)*3,.4+hash(i,43)*.9,.3,'#7e4a2499');
+  // 이은 자리는 청테이프로
+  if(ext>1){const x=flip>.5?TW:0,k=Math.min(1,ext/12);cx.save();cx.globalAlpha*=k;tape(x+(flip>.5?.8:-.8),104.2,9.5,3.2,-.07);tape(x+(flip>.5?.6:-.6),115,11,3.4,.05);cx.restore()}
+  // 박스 찢어서 매직으로 쓴 간판
+  cx.save();cx.translate(M(46),125.6);cx.rotate(-.04);cardboard(-13,-4.2,26,8.6,12);
+  stamp(-8.3,-2.75,.58,'#25211f');cx.restore();
+  tape(M(46)-12.4,122.4,5,2,-.6,'#d8c896');tape(M(46)+12.4,121.9,5,2,.5,'#d8c896');
+  marketBag();basket();
 }
+// 짝이 안 맞는 잔들: 소주잔, 스텐컵, 종이컵, 플라스틱 컵
+const MUGS=[4,9,8,4,10];
+const mug=g=>g.look&&drinkIndex===0?MUGS[g.look.m]:4+drinkIndex;
 function cup3D(g,x,y,alpha){
   cx.save();cx.globalAlpha=alpha;
-  soft(x+1,y+.6,11,3.55,'#54436970');
+  soft(x+1,y+.6,10,3.2,'#3a2f2466');
   if(g.text||!g.look){
-    const c=g.look?g.look.c:g.text?[229,86,47]:[247,162,135];
-    saucer(x,y,c);
+    scrap(x,y,g.look?.c,!g.look,g.look?.m||0);
   }
   y-=g.lift*11;
   if(drinkIndex===2){
     cx.beginPath();cx.ellipse(x+5.6,y-8,2.9,4.1,0,0,Math.PI*2);
     cx.lineWidth=1.45;cx.strokeStyle='#cef3ffba';cx.stroke();
   }
-  renderVessel(4+drinkIndex,x,y,0,g.lvl);
+  renderVessel(mug(g),x,y,0,g.lvl);
   
   cx.restore();
 }
