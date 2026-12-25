@@ -450,13 +450,16 @@ const HALF=(()=>{const v=[SUN[0],SUN[1]+PITCH,SUN[2]+1],l=Math.hypot(...v);retur
 /* ───────── 그래픽 설정: 스타일마다 값을 따로 기억한다 ───────── */
 // 면 각짐, 대비, 밝기, 채도, 따뜻함, 그레인 세기·크기, 명암 단계(0은 매끈), 광택, 도트(0은 곱게)
 const STYLES={
-  toy:{facet:20,contrast:50,bright:50,sat:50,warm:50,grain:10,cell:15,steps:0,gloss:50,dot:0},
+  toy:{facet:0,contrast:49,bright:55,sat:50,warm:50,grain:37,cell:10,steps:4,gloss:30,dot:.5},
   pixel:{facet:100,contrast:42,bright:56,sat:50,warm:56,grain:38,cell:45,steps:4,gloss:0,dot:2}};
-const GFX={style:STYLES[sv.gfx?.style]?sv.gfx.style:'toy'};
+const LOOK=2; // 기본값을 바꾸면 올린다. 예전에 저장된 값은 새 기본값으로 바뀐다
+if(sv.gfx?.v!==LOOK)delete sv.gfx;
+const GFX={v:LOOK,style:STYLES[sv.gfx?.style]?sv.gfx.style:'toy'};
 for(const k in STYLES){GFX[k]={...STYLES[k]};for(const n in STYLES[k]){const v=sv.gfx?.[k]?.[n];if(Number.isFinite(v))GFX[k][n]=v}}
 const DOTS=[0,3.2,2.5,2,1.5,1.1];
+const dots=(d,fine)=>{const at=i=>i?DOTS[i]:K*fine,i=Math.floor(d);return d===i?at(i):(at(i)+at(i+1))/2}; // 반 칸은 양옆의 중간
 function bake(tris,deg=0,oy=0,fine=1){
-  const G=GFX[GFX.style],flat=GFX.style==='pixel',k=fine===0?2:G.dot?DOTS[G.dot]:K*fine;
+  const G=GFX[GFX.style],flat=GFX.style==='pixel',k=fine===0?2:dots(G.dot,fine);
   const facet=G.facet/100,con=.4+G.contrast/100*1.2,bri=.6+G.bright/100*.8,satu=G.sat/50,wm=(G.warm-50)/50,grain=G.grain/100,cell=.22+G.cell/100*1.5,steps=G.steps,glossy=G.gloss/50;
   const r=deg*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const near=new Map();
@@ -588,12 +591,9 @@ const CLEAR=[226,244,250];
 const CUPS={
  4:{h:7,b:1.5,t:6.3,rows:[[0,2.6],[1.5,2.75],[4.1,3.05],[7,3.5]],n:9},
  5:{h:13.6,b:1.6,t:12.4,rows:[[0,5],[1.6,5.1],[7,5.2],[13.6,5.4]],n:9,handle:true},
- 6:{h:6.4,b:.9,t:5.8,rows:[[0,1.9],[.9,2.1],[3.2,3],[6.4,3.6]],n:9,solid:[252,244,224],f:(o,c)=>o[1]>5.5||o[1]<.75?[66,112,190]:c},
- 8:{h:9,b:.9,t:8.4,rows:[[0,2.65],[4.2,3.1],[8.5,3.6],[9,3.8]],n:10,solid:[252,246,230],f:(o,c)=>Math.abs(o[1]-4.9-Math.sin(o[0]*1.6)*.45)<.6||Math.abs(o[1]-3.3-Math.sin(o[0]*1.6)*.45)<.28?[236,104,72]:c},
- 9:{h:8,b:.8,t:7.4,rows:[[0,3.2],[.5,3.5],[4,3.5],[7.4,3.6],[8,3.8]],n:10,solid:[196,204,210],f:(o,c)=>Math.abs(o[1]-6.1)<.28||Math.abs(o[1]-1.9)<.28?[140,150,160]:c}
+ 6:{h:6.4,b:.9,t:5.8,rows:[[0,1.9],[.9,2.1],[3.2,3],[6.4,3.6]],n:9,solid:[252,244,224],f:(o,c)=>o[1]>5.5||o[1]<.75?[66,112,190]:c}
 };
-const MUGS=[4,9,8,4,4];
-const mug=g=>g.look&&drinkIndex===0?MUGS[g.look.m]:4+drinkIndex;
+const mug=()=>4+drinkIndex; // 같은 술은 모두 같은 잔에 마신다
 const radius=(rows,y)=>{let k=1;while(k<rows.length-1&&rows[k][0]<y)k++;const [a,r]=rows[k-1],[b,q]=rows[k];return r+(q-r)*clamp((y-a)/(b-a),0,1)};
 const POUR=[[190,230,248],[255,186,56],[236,244,222]];
 function cup(id,level){const n=Math.round(clamp(level/.92,0,1)*16);return baked('c'+id+'_'+n+'_'+drinkIndex,()=>{
@@ -602,7 +602,7 @@ function cup(id,level){const n=Math.round(clamp(level/.92,0,1)*16);return baked(
     const lv=[c.b,...c.rows.map(r=>r[0]).filter(y=>y>c.b+.3&&y<top-foam-.3),top-foam].map(y=>[y,radius(c.rows,y)-.5]);
     turn(m,lv,c.n,i=>i===lv.length?{...wet,c:wet.c.map(v=>Math.min(255,v*1.1+10)),j:.16}:wet,{seed,j:.1});
     if(foam)turn(m,[[top-foam,radius(c.rows,top-foam)-.45],[top,radius(c.rows,top)-.45]],c.n,{c:[255,248,228]},{seed:seed+1,j:.3})}
-  if(c.solid){turn(m,c.rows,c.n,{c:c.solid,f:c.f,j:id===9?.34:.2},{seed,cap:false,j:.26});turn(m,[[0,c.rows[0][1]],[.1,.1]],c.n,{c:c.solid.map(v=>v*.6)},{seed,cap:false,j:0});
+  if(c.solid){turn(m,c.rows,c.n,{c:c.solid,f:c.f,j:.2},{seed,cap:false,j:.26});turn(m,[[0,c.rows[0][1]],[.1,.1]],c.n,{c:c.solid.map(v=>v*.6)},{seed,cap:false,j:0});
     if(!n)turn(m,[[c.h-2.4,radius(c.rows,c.h-2.4)-.4],[c.h-2.3,.1]],c.n,{c:c.solid.map(v=>v*.5),j:.1},{seed,cap:false,j:.1})}
   else{
     turn(m,c.rows,c.n,k=>k===1?{c:[196,226,238],a:.62,edge:.3,gloss:.4}:{c:CLEAR,a:.17,edge:.7,gloss:.55,dab:.04},{seed,cap:false,j:.2});
@@ -992,7 +992,7 @@ const gfx=$('gfx'),knobs={};let baking=0;
 function regfx(){if(baking)return;baking=requestAnimationFrame(()=>{baking=0;oven.clear();if(spatial)draw()})}
 function showGfx(){for(const b of gfx.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.g===GFX.style);
   for(const[k]of KNOBS){const v=GFX[GFX.style][k];knobs[k].value=v;knobs[k].nextElementSibling.textContent=k==='steps'&&!v?'없음':k==='dot'&&!v?'곱게':v}}
-for(const[k,name,lo,hi]of KNOBS){const l=document.createElement('label'),i=document.createElement('input'),o=document.createElement('output');l.append(name,i,o);Object.assign(i,{type:'range',min:lo,max:hi,step:1,id:'g-'+k});knobs[k]=i;
+for(const[k,name,lo,hi]of KNOBS){const l=document.createElement('label'),i=document.createElement('input'),o=document.createElement('output');l.append(name,i,o);Object.assign(i,{type:'range',min:lo,max:hi,step:k==='dot'?.5:1,id:'g-'+k});knobs[k]=i;
   i.oninput=()=>{GFX[GFX.style][k]=+i.value;showGfx();regfx()};i.onchange=()=>save();gfx.querySelector('.rows').append(l)}
 for(const b of gfx.querySelectorAll('.seg button'))b.onclick=()=>{GFX.style=b.dataset.g;showGfx();regfx();save()};
 function openGfx(v){if(v&&!spatial)setStyle(true);gfx.hidden=!v;$('g-open')?.setAttribute('aria-expanded',v);showGfx()}
