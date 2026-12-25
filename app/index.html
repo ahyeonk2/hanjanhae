@@ -99,6 +99,7 @@ body.mini #bub .acts{margin:7px 0 4px}
 body.mini #bub .acts button{min-height:30px;padding:0 12px;border-radius:6px;background:#efe4cb;font-size:13px}
 body.mini #bub .acts button:hover{background:#e4d5b4}
 </style>
+<style>#shuffle.hit,body.mini #shuffle.hit,body.mini #shuffle.hit:hover{background:transparent;border:0;padding:0;box-shadow:none;border-radius:50%}#shuffle.hit::before{display:none}</style>
 <canvas id="cv" width="360" height="150" aria-hidden="true"></canvas>
 <div id="hits">
 <button class="hit" id="h-table" aria-label="테이블 펼치기"></button>
@@ -106,7 +107,7 @@ body.mini #bub .acts button:hover{background:#e4d5b4}
 <button class="hit" id="h-bottle" aria-label="소주병, 끌어서 따르기" tabindex="-1"></button>
 <div class="hit" id="gfx" role="group" aria-label="그래픽 조정" hidden><div class="bar"><span>그래픽 조정</span><button id="g-close" aria-label="닫기">✕</button></div><div class="seg"><button data-g="toy">게임 아이템</button><button data-g="pixel">픽셀 무늬</button></div><div class="rows"></div><div class="end"><button id="g-reset">이 스타일 초기화</button></div></div>
 <div class="hit" id="fix" role="group" aria-label="배치 바꾸기" hidden><span>물건을 끌어서 옮기세요</span><button id="f-back">처음 배치</button><button id="f-ok">고정</button></div>
-<button class="hit table-tool" id="shuffle" title="옆자리 새로고침" aria-label="옆자리 새로고침" hidden><i>↻</i>옆자리</button>
+<button class="hit" id="shuffle" title="병뚜껑을 눌러 옆자리 바꾸기" aria-label="병뚜껑으로 옆자리 새로고침" hidden></button>
 <button class="hit table-tool" id="kind" title="술 바꾸기"></button>
 </div>
 <div id="bub" role="status" hidden></div>
@@ -296,6 +297,7 @@ function startPour(){
   }
 }
 function step(dt){
+  capTime=Math.min(1,capTime+dt/.39);
   if(pending.length)startPour();
   T+=dt;
   flip=clamp(flip+(dir>0?1:-1)*dt*4,0,1);
@@ -659,6 +661,7 @@ function draw3D(){
   }
   if(loose)put(bottle(drinkIndex,bot.a),bot.x,bot.y);
   if(visit)put(bottle(drinkIndex,visit.a),visit.x,visit.y,visit.diss);
+  drawCap();
   for(const d of drops)oval(d.x,d.y,.38,.6,'#fffae8');
   for(const s of sparks)if(s.t>0){
     const q=Math.max(0,2*Math.sin(s.t/s.d*Math.PI));
@@ -716,6 +719,7 @@ function draw(){
   for(const s of sparks)if(s.t>0)star(s.x,s.y-s.t*5,Math.sin(s.t/s.d*Math.PI));
   if(me.lvl>.5&&!me.lift&&!still){const c=T%5.5;if(c<.5)star(myX()+4,MY.y-14,Math.sin(c/.5*Math.PI))}
   cx.putImageData(img,0,0);
+  cx.save();cx.translate(CX,0);drawCap();cx.restore();
 }
 const star=(x,y,k)=>{const c=[255,240,184];P(x,y,[255,255,240],k);if(k>.35)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])P(x+a,y+b,c,k*.8);if(k>.8)for(const[a,b]of[[2,0],[-2,0],[0,2],[0,-2]])P(x+a,y+b,c,k*.5)};
 const inn=i=>ease(clamp((ext-(i*22+14))/14,0,1)),vis=i=>inn(i)>0;
@@ -775,7 +779,7 @@ function layout(){
   place($('h-table'),L,100,TW+L*-1+R,34);place($('h-me'),myX()-9,MY.y-18,18,21);place($('h-bottle'),M(HOME.x)-10,HOME.y-pivot()-2,20,pivot()+19);
   $('shuffle').hidden=!open||editing;$('kind').hidden=editing;
   {const k=$('kind'),f=$('shuffle'),top=Math.min(gy()-5.5*S,vv().h-21)+'px',x=pos.x+TW/2*S-k.offsetWidth/2;
-    Object.assign(k.style,{left:x+'px',top});Object.assign(f.style,{left:(dir<0?x-f.offsetWidth-6:x+k.offsetWidth+6)+'px',top})}
+    Object.assign(k.style,{left:x+'px',top});place(f,M(1)-7,106,14,17)}
   if(editing){for(const t of THINGS)if(t.el?.isConnected){const h=typeof t.h==='function'?t.h():t.h;place(t.el,M(t.b.x)-t.w/2,t.b.y-h+3,t.w,h);t.el.style.zIndex=15+Math.round(t.b.y-90)}
     const f=$('fix'),v=vv();f.style.zIndex=60;f.style.left=clamp(pos.x+TW*S/2-f.offsetWidth/2,8,Math.max(8,innerWidth-f.offsetWidth-8))+'px';f.style.top=Math.max(8,gy()-(136-58)*S-f.offsetHeight-10)+'px'}
   
@@ -816,11 +820,50 @@ $('kind').onclick=()=>{
   lastTouch=performance.now();hide();
   drinkIndex=(drinkIndex+1)%DRINKS.length;updateKind();layout();save();draw();
 };
-$('shuffle').onclick=()=>{
-  if(bot.held||bot.auto)return;
-  freshPeople();open=false;toggle(true);save();
+// 병뚜껑은 펼친 상에서만 보인다. 입력 영역은 움직이지 않는다.
+let capTime=1;
+function drawCap(){
+  if(!open||$('shuffle').hidden)return;
+  const t=capTime,arc=Math.sin(Math.PI*t),a=dir;
+  cx.save();cx.translate(M(1)+a*18*arc,115-arc*16);cx.scale(.84,.7);
+  oval(0,4,6-2*arc,1.4,'#2a234332');
+  cx.translate(0,-11*arc);cx.rotate(a*(Math.PI*2*t-.22));
+  const key=DRINKS[drinkIndex].name;
+  const [dark,mid,bright]=({'소주':['#057752','#1ea674','#94e5ab'],'맥주':['#b94c10','#f5a220','#ffdb78'],'와인':['#691137','#c13262','#fe8799'],'사케':['#224ba2','#3d74de','#81ceff']})[key];
+  cx.scale(1,.89);
+  for(let j=0;j<20;j++){
+    const q=j*Math.PI/10;
+    oval(Math.sin(q)*5.7,1+Math.cos(q)*5.7,1.05,1.25,j%2?dark:mid)
+  }
+  oval(0,1,6.2,6.2,dark);oval(0,-.3,6.2,6.2,bright);
+  const shine=cx.createLinearGradient(-4,-6,3,6);
+  shine.addColorStop(0,bright);shine.addColorStop(.48,mid);shine.addColorStop(1,dark);
+  oval(0,-.45,5.65,5.65,shine);
+  cx.lineCap=cx.lineJoin='round';
+  ink('M2.7 -1.8 A3 3 0 1 0 2.85 .7 M.6 -1.8 H2.8 V-4','#fffdf2',1.12);
+  if(key==='소주')ink('M4 4Q9 10 10 5Q10 3 8 4Q6 1 5 4','#348566',.85);
+  cx.restore()
+}
+function changeGuests(){
+  if(!open||bot.held||bot.auto||$('shuffle').hidden)return;
+  capTime=still?1:0;
+  freshPeople();open=false;toggle(true);save();draw();
   if(!people.length)say('남은 한마디가 없어요',M(13),75,2000);
+}
+const capButton=$('shuffle');
+let flickStart=null;
+capButton.onpointerdown=e=>{
+  if(e.button)return;
+  flickStart=e.pointerId;
+  capButton.setPointerCapture(e.pointerId);
 };
+capButton.onpointercancel=()=>{flickStart=null};
+capButton.onpointerup=e=>{
+  if(flickStart!==e.pointerId)return;
+  flickStart=null;changeGuests()
+};
+capButton.onclick=e=>{if(!e.detail)changeGuests()};
+
 
 /* ───────── 말풍선 ───────── */
 const bub={kind:null,at:null};let bt=0;
@@ -970,7 +1013,7 @@ function rotateGuests(){
 function loop(t){
   rotateGuests();const gap=(t-last)/1000,real=Math.min(1,gap);last=t;away=gap>3; // 다른 탭에 있다 돌아오면 그동안의 일은 이미 일어난 것으로
   for(const j of[...jobs])if((j.t-=gap)<=0){jobs.delete(j);j.f()}
-  const busy=bot.held||bot.auto||visit||queue.length||drinking.size||drops.length||sparks.length||streams.mine.on||ext!==(open?EXT:0)||flip!==(dir>0?1:0)||bot.a||bot.vx||me.slosh>.05||me.lvl>.5&&T%5.5<.6||people.some(p=>p.slosh>.05);
+  const busy=capTime<1||bot.held||bot.auto||visit||queue.length||drinking.size||drops.length||sparks.length||streams.mine.on||ext!==(open?EXT:0)||flip!==(dir>0?1:0)||bot.a||bot.vx||me.slosh>.05||me.lvl>.5&&T%5.5<.6||people.some(p=>p.slosh>.05);
   acc+=real;if(shown&&(busy||acc>.125)){let n=Math.min(.1,acc)/Math.ceil(Math.min(.1,acc)/.012);for(let s=Math.min(.1,acc);s>1e-4;s-=n)step(n);stepDrink(Math.min(.1,acc));acc=0;
     const mv=ext!==(open?EXT:0)||flip!==loop.f||ext!==loop.e;loop.f=flip;loop.e=ext;if(mv)layout();draw();
     if(bot.held&&bot.target){if(bub.p!==bot.target.p)peek(bot.target.p,70)}else if(bot.held&&bub.kind==='peek')hide()}
