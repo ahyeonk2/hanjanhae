@@ -53,6 +53,25 @@ body.mini #bub{font-family:system-ui,sans-serif;background:#fff;--paper:#fff;--l
 #kind.table-tool:active,#shuffle.table-tool:active{transform:translateY(1px)}
 #kind i,#shuffle i{font-style:normal;font-size:8px;color:#f0c069;margin-right:4px}
 #kind::before,#shuffle::before{content:"";position:absolute;inset:-5px -3px} /* 작아 보여도 누르기는 쉽게 */
+/* 그래픽 조정 패널 */
+#gfx{z-index:58;right:12px;top:56px;width:268px;max-height:calc(100vh - 268px);display:flex;flex-direction:column;background:#2b211cf5;color:#fbeed6;border-radius:12px;font:500 12.5px/1.3 Pretendard,"Apple SD Gothic Neo",sans-serif;touch-action:auto;box-shadow:0 8px 24px #1a100a55}
+#gfx header,#gfx.hit>b{all:unset}
+#gfx .bar{display:flex;align-items:center;padding:10px 8px 6px 14px;font-weight:700;font-size:13.5px}
+#gfx .bar span{flex:1}
+#gfx .bar button{width:32px;height:32px;border-radius:7px;font-size:15px}
+#gfx .seg{display:flex;margin:0 12px 8px;background:#17110e;border-radius:9px;padding:3px}
+#gfx .seg button{flex:1;min-height:32px;border-radius:7px;color:#cdbba2}
+#gfx .seg [aria-pressed=true]{background:#f0c069;color:#2b1712;font-weight:700}
+#gfx .rows{overflow-y:auto;padding:0 14px 4px;scrollbar-width:thin;scrollbar-color:#6a5548 #0000}
+#gfx label{display:grid;grid-template-columns:72px 1fr 30px;align-items:center;gap:8px;min-height:30px}
+#gfx output{text-align:right;color:#d9c3a0;font-variant-numeric:tabular-nums}
+#gfx input{width:100%;margin:0;accent-color:#f0c069;cursor:pointer}
+#gfx .end{display:flex;gap:6px;padding:8px 12px 12px}
+#gfx .end button{flex:1;min-height:34px;border-radius:7px;background:#4a3a31}
+#gfx .end button:hover,#gfx .bar button:hover{background:#604c40}
+#g-open{height:30px;padding:0 12px;border-radius:7px;color:#f4e4d0;font:600 13px Pretendard,sans-serif}
+#g-open:hover,#g-open[aria-expanded=true]{background:#ffffff22}
+@media(max-width:480px){#gfx{left:8px;right:8px;width:auto}}
 /* 배치 바꾸기 */
 .move{z-index:15;cursor:grab;border:1.5px dashed #ffdf9e;border-radius:8px;background:#ffdf9e22;box-shadow:0 0 0 1px #3a1e1688}
 .move:hover,.move:focus-visible{background:#ffdf9e4d;outline:0}
@@ -84,6 +103,7 @@ body.mini #bub .acts button:hover{background:#e4d5b4}
 <button class="hit" id="h-table" aria-label="테이블 펼치기"></button>
 <button class="hit glass" id="h-me" aria-label="내 술잔"></button>
 <button class="hit" id="h-bottle" aria-label="소주병, 끌어서 따르기" tabindex="-1"></button>
+<div class="hit" id="gfx" role="group" aria-label="그래픽 조정" hidden><div class="bar"><span>그래픽 조정</span><button id="g-close" aria-label="닫기">✕</button></div><div class="seg"><button data-g="toy">게임 아이템</button><button data-g="pixel">픽셀 무늬</button></div><div class="rows"></div><div class="end"><button id="g-reset">이 스타일 초기화</button></div></div>
 <div class="hit" id="fix" role="group" aria-label="배치 바꾸기" hidden><span>물건을 끌어서 옮기세요</span><button id="f-back">처음 배치</button><button id="f-ok">고정</button></div>
 <button class="hit table-tool" id="shuffle" title="옆자리 새로고침" aria-label="옆자리 새로고침" hidden><i>↻</i>옆자리</button>
 <button class="hit table-tool" id="kind" title="술 바꾸기"></button>
@@ -232,7 +252,7 @@ if(sv.guests?.length)people=sv.guests.map(([i,text])=>guest(LOOKS[i],text));
 if(now()-roundStart>=COOLDOWN)nextRound();
 else if(!people.length)freshPeople();
 let seats=[],open=false,ext=0,EXT=0,dir=-1,flip=0,lastTouch=performance.now();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drink:DRINKS[drinkIndex].name,spatial,S,pos,lay:JSON.stringify(spots())===JSON.stringify(SPOTS)?undefined:spots(), // 기본 배치 그대로면 저장하지 않는다
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drink:DRINKS[drinkIndex].name,spatial,S,pos,gfx:GFX,lay:JSON.stringify(spots())===JSON.stringify(SPOTS)?undefined:spots(), // 기본 배치 그대로면 저장하지 않는다
     
   roundStart:roundStart-skew,pouredTexts:[...pouredTexts],
   guests:people.filter(p=>!p.gone).map(p=>[LOOKS.indexOf(p.look),p.text])}))}catch{}};
@@ -352,27 +372,39 @@ function box(m,x,y,z,w,h,d,tilt,t,j=.3,seed=5){
 const mist=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j);return lerp(lerp(hash(i,j),hash(i+1,j),u),lerp(hash(i,j+1),hash(i+1,j+1),u),v)};
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 const HALF=(()=>{const v=[SUN[0],SUN[1]+PITCH,SUN[2]+1],l=Math.hypot(...v);return v.map(q=>q/l)})();
-function bake(tris,deg=0,oy=0,k=K){
+/* ───────── 그래픽 설정: 스타일마다 값을 따로 기억한다 ───────── */
+// 면 각짐, 대비, 밝기, 채도, 따뜻함, 그레인 세기·크기, 명암 단계(0은 매끈), 광택, 도트(0은 곱게)
+const STYLES={
+  toy:{facet:20,contrast:50,bright:50,sat:50,warm:50,grain:10,cell:15,steps:0,gloss:50,dot:0},
+  pixel:{facet:100,contrast:42,bright:56,sat:50,warm:56,grain:38,cell:45,steps:4,gloss:0,dot:2}};
+const GFX={style:STYLES[sv.gfx?.style]?sv.gfx.style:'toy'};
+for(const k in STYLES){GFX[k]={...STYLES[k]};for(const n in STYLES[k]){const v=sv.gfx?.[k]?.[n];if(Number.isFinite(v))GFX[k][n]=v}}
+const DOTS=[0,3.2,2.5,2,1.5,1.1];
+function bake(tris,deg=0,oy=0,fine=1){
+  const G=GFX[GFX.style],flat=GFX.style==='pixel',k=fine===0?2:G.dot?DOTS[G.dot]:K*fine;
+  const facet=G.facet/100,con=.4+G.contrast/100*1.2,bri=.6+G.bright/100*.8,satu=G.sat/50,wm=(G.warm-50)/50,grain=G.grain/100,cell=.22+G.cell/100*1.5,steps=G.steps,glossy=G.gloss/50;
   const r=deg*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const near=new Map();
   const list=tris.map(([a,b,c,t],id)=>{
     const v=[a,b,c].map(o=>{const h=o[1]-oy,X=o[0]*cs+h*sn,Y=-o[0]*sn+h*cs,q=[X*k,(-Y+o[2]*PITCH)*k,o[2]+Y*PITCH,X,Y,o[2],o];
       x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);return q});
     const e=[3,4,5].map(i=>v[1][i]-v[0][i]),f=[3,4,5].map(i=>v[2][i]-v[0][i]);
-    let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];const l=Math.hypot(...n)||1,g=(n[2]+n[1]*PITCH<0?-1:1)/l;
-    const q={v,t,tone:1+(hash(id,77)-.5)*.03,n:n.map(z=>z*g),w:l,z:(v[0][2]+v[1][2]+v[2][2])/3};
+    let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];const l=Math.hypot(...n)||1,g=(n[2]+n[1]*PITCH<0?-1:1)/l;n=n.map(z=>z*g);
+    // 물체에 붙은 무늬 좌표: 면을 따라 가로·세로로 칸을 나눈다
+    const N=[n[0]*cs-n[1]*sn,n[0]*sn+n[1]*cs,n[2]],h=Math.hypot(N[0],N[2]),T=h>.35?[N[2]/h,0,-N[0]/h]:[1,0,0],B=h>.35?[N[1]*T[2],N[2]*T[0]-N[0]*T[2],-N[1]*T[0]]:[0,0,1];
+    const q={v,t,T,B,wide:h<=.35,tone:1+(hash(id,77)-.5)*(t.film?0:.03+facet*.07),n,w:l,z:(v[0][2]+v[1][2]+v[2][2])/3};
     for(const p of v){const id=p[6].map(z=>Math.round(z*50)).join();let s=near.get(id);if(!s)near.set(id,s=[]);s.push(q)}
     return q});
   // 완만하게 이어지는 면끼리만 명암을 섞고, 꺾인 모서리는 각을 살린다
-  for(const q of list)q.vn=q.v.map(p=>{const s=[0,0,0];for(const o of near.get(p[6].map(z=>Math.round(z*50)).join())){const d=o.n[0]*q.n[0]+o.n[1]*q.n[1]+o.n[2]*q.n[2];if(d>.42)for(let i=0;i<3;i++)s[i]+=o.n[i]*o.w}
-    const l=Math.hypot(...s)||1;return s.map((z,i)=>z/l*.8+q.n[i]*.2)});
+  for(const q of list){const F=q.t.film?facet*.25:facet;q.vn=q.v.map(p=>{const s=[0,0,0];for(const o of near.get(p[6].map(z=>Math.round(z*50)).join())){const d=o.n[0]*q.n[0]+o.n[1]*q.n[1]+o.n[2]*q.n[2];if(d>(q.t.film?-.2:.42))for(let i=0;i<3;i++)s[i]+=o.n[i]*o.w}
+    const l=Math.hypot(...s)||1;return s.map((z,i)=>z/l*(1-F)+q.n[i]*F)})}
   let low=1e9,top=-1e9;for(const q of list)for(const v of q.v){low=Math.min(low,v[6][1]);top=Math.max(top,v[6][1])}
   x0=Math.floor(x0)-1;y0=Math.floor(y0)-1;const w=Math.ceil(x1)-x0+2,h=Math.ceil(y1)-y0+2;
-  const px=new Uint8ClampedArray(w*h*4),zb=new Float32Array(w*h).fill(-1e9),o=[0,0,0];
+  const px=new Uint8ClampedArray(w*h*4),zb=new Float32Array(w*h).fill(-1e9),o=[0,0,0],O=[0,0,0];
   const solid=list.filter(q=>(q.t.a??1)>=1),clear=list.filter(q=>(q.t.a??1)<1).sort((a,b)=>a.z-b.z);
-  for(const {v:[A,B,C],t,tone,vn:[p,q,s]} of [...solid,...clear]){
+  for(const {v:[A,B,C],t,T,B:V,wide,tone,vn:[p,q,s]} of [...solid,...clear]){
     const area=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]);if(Math.abs(area)<.02)continue;
-    const al=t.a??1,shine=t.gloss??.12;
+    const al=t.a??1,shine=(t.gloss??.12)*glossy,cu=t.fine?.2:cell*(wide?2.6:1.25),cv=t.fine?.2:cell*(wide?1.7:.8),gr=al<1?0:t.fine?grain*.12:grain,snapTex=flat||t.fine&&G.dot;
     for(let y=Math.max(0,Math.floor(Math.min(A[1],B[1],C[1])-y0));y<=Math.min(h-1,Math.ceil(Math.max(A[1],B[1],C[1])-y0));y++)
     for(let x=Math.max(0,Math.floor(Math.min(A[0],B[0],C[0])-x0));x<=Math.min(w-1,Math.ceil(Math.max(A[0],B[0],C[0])-x0));x++){
       const X=x+x0+.5,Y=y+y0+.5;
@@ -380,21 +412,37 @@ function bake(tris,deg=0,oy=0,k=K){
       if(a<-1e-4||b<-1e-4||c<-1e-4)continue;
       const z=a*A[2]+b*B[2]+c*C[2],i=y*w+x;if(z<zb[i]-1e-3)continue;
       for(let e=0;e<3;e++)o[e]=a*A[6][e]+b*B[6][e]+c*C[6][e];
-      const nx=a*p[0]+b*q[0]+c*s[0],ny=a*p[1]+b*q[1]+c*s[1],nz=a*p[2]+b*q[2]+c*s[2];
-      const col=t.f?t.f(o,t.c):t.c,face=clamp(nz+ny*PITCH,0,1),up=(o[1]-low)/(top-low+.01);
+      let nx=a*p[0]+b*q[0]+c*s[0],ny=a*p[1]+b*q[1]+c*s[1],nz=a*p[2]+b*q[2]+c*s[2];
+      const n=i*4;
+      if(t.film){ // 얇은 비닐: 거의 투명하고, 접힌 금과 돌아가는 가장자리만 하얗게 빛난다
+        const u=o[0]*.42+o[2]*.3,m1=mist(u*1.25+o[1]*.16+11,o[1]*.3-u*.35+5),m2=mist(o[0]*.62-o[1]*.34+31,o[1]*.42+o[2]*.5+17),m3=mist(o[0]*1.5+7,o[1]*.55+o[2]+3);
+        const f1=Math.max(0,1-Math.abs(m1-.5)*15),f2=Math.max(0,1-Math.abs(m2-.47)*19),bend=(m1-.5)*1.5+(m3-.5)*.7,side=(1-Math.min(1,Math.abs(nz+bend*.35)))**1.7;
+        const sp=Math.exp(-((nx+bend*.8+.42)**2+(ny-.1+(m2-.5)*1.3)**2)*13)*.62*(.4+.6*glossy),dark=Math.max(0,.5-m3)*.5+Math.max(0,.45-m2)*.35;
+        let m=clamp(al+side*.5+f1*f1*.34+f2*f2*.26+sp+Math.max(0,1-(o[1]-low)/2.2)*.16,0,.9);if(steps)m=Math.round(m*7)/7;
+        const g=clamp(1.02-dark*.5+f1*.06+sp*.3,.7,1.05),R=(238+wm*10)*g*bri,Gc=242*g*bri,Bc=(250-wm*14)*g*bri,back=px[n+3]/255*(1-m),sum=m+back;
+        if(sum>0){px[n]=(R*m+px[n]*back)/sum;px[n+1]=(Gc*m+px[n+1]*back)/sum;px[n+2]=(Bc*m+px[n+2]*back)/sum;px[n+3]=sum*255}
+        continue}
+      let mark=0;
+      if(gr||snapTex){const U=o[0]*T[0]+o[1]*T[1]+o[2]*T[2],W=o[0]*V[0]+o[1]*V[1]+o[2]*V[2],cx1=Math.floor(U/cu),cy1=Math.floor(W/cv);mark=hash(cx1*3+Math.round(T[0]*9),cy1*5+Math.round(T[2]*9));
+        if(snapTex){const du=(cx1+.5)*cu-U,dv=(cy1+.5)*cv-W;for(let e=0;e<3;e++)O[e]=o[e]+du*T[e]+dv*V[e]}}
+      let col=t.f?t.f(snapTex?O:o,t.c):t.c;const face=clamp(nz+ny*PITCH,0,1),up=(o[1]-low)/(top-low+.01);
+      if(gr)col=flat?mark<.15?[col[0]*(1-.12*gr),col[1]*(1-.36*gr),col[2]*(1-.5*gr)]:mark<.3?col.map(v=>v*(1-.13*gr)):mark>.84?[col[0]+(255-col[0])*.3*gr,col[1]+(250-col[1])*.3*gr,col[2]+(225-col[2])*.26*gr]:col:col.map(v=>v*(1+(mark-.5)*gr*.7));
       // 물감으로 그려 넣은 명암: 빛 받는 쪽은 환하게, 돌아가는 가장자리와 아래쪽은 진하게
-      let lit=.34+.62*(nx*SUN[0]+ny*SUN[1]+nz*SUN[2]);lit=clamp(lit*(.48+.52*Math.min(1,face*1.5))+(up-.5)*.16+(mist(o[0]*.5+o[2]*.3+40,o[1]*.5+o[2]*.2+40)-.5)*(t.dab??.14)*1.3,0,1);
-      lit=lit*lit*(3-2*lit);
+      let lit=.34+.62*(nx*SUN[0]+ny*SUN[1]+nz*SUN[2]);
+      if(flat)lit=clamp(.5+(lit-.42)*1.15,0,1);
+      else{lit=clamp(lit*(.48+.52*Math.min(1,face*1.5))+(up-.5)*.16+(mist(o[0]*.5+o[2]*.3+40,o[1]*.5+o[2]*.2+40)-.5)*(t.dab??.14)*1.3,0,1);lit=lit*lit*(3-2*lit)}
+      if(steps)lit=Math.round(lit*steps)/steps;
       const hiC=Math.max(col[0],col[1],col[2]),loC=Math.min(col[0],col[1],col[2]),sat=Math.min(1,(hiC-loC)/(hiC+1)*1.7),grn=col[1]>col[0]&&col[1]>col[2]?sat:0,blu=col[2]>col[0]&&col[2]>col[1]?sat:0,war=sat-grn-blu;
       // 그늘 색: 흰색·은색은 보랏빛, 따뜻한 색은 붉은 갈색, 초록은 깊은 청록
-      const sr=(1-sat)*.60+war*.50+grn*.16+blu*.24,sg=(1-sat)*.56+war*.25+grn*.40+blu*.26,sb=(1-sat)*.76+war*.22+grn*.27+blu*.52;
-      const H=Math.max(0,nx*HALF[0]+ny*HALF[1]+nz*HALF[2]),glow=H**7*(.05+shine*.2)*255,hi=(H**34)*shine*230+(shine>.3&&nz>0&&Math.abs(ny)<.75?(Math.exp(-((nx+.5)**2)*70)*.62+Math.exp(-((nx-.8)**2)*90)*.2)*shine*190*(.55+.45*up):0);
-      const pop=1.06,av=(col[0]+col[1]+col[2])/3,cr=clamp(av+(col[0]-av)*pop,0,255),cg=clamp(av+(col[1]-av)*pop,0,255),cb=clamp(av+(col[2]-av)*pop,0,255);
-      const R=cr*(sr+(1.1-sr)*lit)*tone+glow+hi,G=cg*(sg+(1.08-sg)*lit)*tone+glow*.96+hi,B2=cb*(sb+(1.05-sb)*lit)*tone+glow*.84+hi;
-      const n=i*4;
+      let sr=(1-sat)*.60+war*.50+grn*.16+blu*.24,sg=(1-sat)*.56+war*.25+grn*.40+blu*.26,sb=(1-sat)*.76+war*.22+grn*.27+blu*.52;
+      if(flat){sr=sr*.45+.44;sg=sg*.45+.38;sb=sb*.45+.38}
+      const H=Math.max(0,nx*HALF[0]+ny*HALF[1]+nz*HALF[2]),glow=H**7*(.05*glossy+shine*.2)*255,hi=(H**34)*shine*230+((t.gloss??0)>.3&&nz>0&&Math.abs(ny)<.75?(Math.exp(-((nx+.5)**2)*70)*.62+Math.exp(-((nx-.8)**2)*90)*.2)*shine*190*(.55+.45*up):0);
+      let R=col[0]*(sr+(1.1-sr)*lit)*tone+glow+hi,Gc=col[1]*(sg+(1.08-sg)*lit)*tone+glow*.96+hi,Bc=col[2]*(sb+(1.05-sb)*lit)*tone+glow*.84+hi;
+      // 패널의 채도, 대비, 밝기, 따뜻함
+      const av=R*.3+Gc*.55+Bc*.15,su=satu*1.06;R=((av+(R-av)*su-118)*con+118)*bri*(1+wm*.13);Gc=((av+(Gc-av)*su-118)*con+118)*bri*(1+wm*.02);Bc=((av+(Bc-av)*su-118)*con+118)*bri*(1-wm*.17);
       if(al<1){const m=Math.min(.95,al+(t.edge??.5)*(1-Math.min(1,Math.abs(nz)))**2+hi/255),back=px[n+3]/255*(1-m),sum=m+back;
-        px[n]=(R*m+px[n]*back)/sum;px[n+1]=(G*m+px[n+1]*back)/sum;px[n+2]=(B2*m+px[n+2]*back)/sum;px[n+3]=sum*255}
-      else{px[n]=R;px[n+1]=G;px[n+2]=B2;px[n+3]=255;zb[i]=z}
+        px[n]=(R*m+px[n]*back)/sum;px[n+1]=(Gc*m+px[n+1]*back)/sum;px[n+2]=(Bc*m+px[n+2]*back)/sum;px[n+3]=sum*255}
+      else{px[n]=R;px[n+1]=Gc;px[n+2]=Bc;px[n+3]=255;zb[i]=z}
     }
   }
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(px,w,h),0,0);
@@ -402,7 +450,7 @@ function bake(tris,deg=0,oy=0,k=K){
 const oven=new Map();
 function baked(key,make){let s=oven.get(key);if(!s){if(oven.size>=160)oven.delete(oven.keys().next().value);oven.set(key,s=make())}return s}
 const snap=v=>Math.round(v*K)/K;
-function put(s,x,y,alpha=1){cx.save();cx.globalAlpha*=alpha;cx.imageSmoothingEnabled=s.k!==K;cx.drawImage(s.c,snap(x)+s.x,snap(y)+s.y,s.c.width/s.k,s.c.height/s.k);cx.restore()}
+function put(s,x,y,alpha=1){cx.save();cx.globalAlpha*=alpha;cx.imageSmoothingEnabled=s.k>K;cx.drawImage(s.c,snap(x)+s.x,snap(y)+s.y,s.c.width/s.k,s.c.height/s.k);cx.restore()}
 
 /* 술병 세 가지. 높이는 실제 병 비율을 따른다 */
 const TALL=[36,25,30];
@@ -456,9 +504,9 @@ const BOTTLES=[
    const [x,y,z]=o;if(y>28.8||Math.abs(y-17)<.6||Math.abs(y-3)<.8)return [66,112,190];if(z>0&&x*x+(y-10)**2<9)return [232,72,54];return c}}
 ];
 const HOLE={c:[74,50,40]};
-function bottle(k,deg){const a=Math.round(deg/4)*4;return baked('b'+k+'_'+a,()=>{const b=BOTTLES[k],t={c:b.c,f:b.f,gloss:b.gloss,dab:.1};
+function bottle(k,deg){const a=Math.round(deg/4)*4;return baked('b'+k+'_'+a,()=>{const b=BOTTLES[k],t={c:b.c,f:b.f,gloss:b.gloss,dab:.1,fine:true};
   const m=turn(mesh(),b.rows,9,i=>i>b.rows.length-1?b.can?LID:HOLE:t,{seed:k*9+3,j:.3});if(b.can)foamTop(m);
-  return bake(m,a,15,K*2)})}
+  return bake(m,a,15,2)})}
 
 /* 잔. 소주잔은 병 높이의 4분의 1 남짓, 바닥이 두꺼운 진짜 비율이다 */
 const CLEAR=[226,244,250];
@@ -512,7 +560,7 @@ function tableMesh(l,r){
   for(const [x,s] of [[l+17,-1],[r-17,1]])turn(m,[[-18,2.1],[-16.6,2.7],[-12,1.9],[-7,3.4],[-3,4.2]],6,{c:[124,58,40],gloss:.25,dab:.24},{x,z:25,seed:x>40?31:23,j:.4,bend:y=>s*(y<-15?3.4:y<-10?2.2:.6)});
   return m}
 // 늘어나는 동안에는 가볍게, 멈추면 곱게 굽는다
-function clayTable(l,r){const a=Math.round(l),b=Math.round(r),k=ext!==0&&ext!==EXT||flip!==0&&flip!==1?2:K;return baked('t'+a+'_'+b+'_'+k,()=>bake(tableMesh(a,b),0,0,k))}
+function clayTable(l,r){const a=Math.round(l),b=Math.round(r),k=ext!==0&&ext!==EXT||flip!==0&&flip!==1?0:1;return baked('t'+a+'_'+b+'_'+k,()=>bake(tableMesh(a,b),0,0,k))}
 
 /* 안주는 술 따라 바뀐다. 소주: 땅콩과 마른오징어 / 맥주: 치킨과 과자 / 사케: 완두콩과 야끼토리 */
 const basketArt=()=>baked('basket'+drinkIndex,()=>{const m=mesh(),red={c:[226,52,40],gloss:.5,f:(o,c)=>{const a=Math.atan2(o[2],o[0])*7/Math.PI*2;return o[1]>1&&o[1]<5&&Math.abs(a-Math.round(a))<.24&&Math.abs(o[1]*.62-Math.round(o[1]*.62))<.3?[142,28,26]:c}};
@@ -538,7 +586,7 @@ const basketArt=()=>baked('basket'+drinkIndex,()=>{const m=mesh(),red={c:[226,52
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.5;nut(Math.cos(a)*3,8.3+wob(i,5),Math.sin(a)*2.8,a+wob(i,6)*3,i+20)}
   nut(.3,10.1,.4,.4,31);
   return bake(m)});
-const bagArt=()=>baked('bag'+drinkIndex,()=>{const m=mesh(),film={c:[250,252,255],a:drinkIndex===2?.24:.4,edge:.45,gloss:.5,dab:.05},strap={...film,a:.72};
+const bagArt=()=>baked('bag'+drinkIndex,()=>{const m=mesh();
   // 과자 봉지: 위아래가 납작하게 눌린 베개 모양
   const beer=drinkIndex===1,foil={c:beer?[236,74,54]:[255,186,58],gloss:.35,f:([x,y],c)=>{const u=(x+3.6)+(y-11)*.12;return y>18.6||y<3.6?[255,226,150]:Math.abs(y-14.2+u*.35)<1.5?beer?[255,208,84]:[232,70,50]:u*u+(y-8.6)**2<6?[255,240,190]:c}};
   const pil=[[2,4.7,.3],[4,4.9,1.6],[10,4.7,2.5],[17,4.9,1.6],[19,5,.3],[20.6,4.9,.2]].map(([y,w,d],k)=>[-1,-.35,.35,1].map((u,i)=>[-3.6-(y-11)*.12+u*w+wob(k,i)*.3,y,-.6+(Math.abs(u)<1?d:0)]));
@@ -549,17 +597,28 @@ const bagArt=()=>baked('bag'+drinkIndex,()=>{const m=mesh(),film={c:[250,252,255
     let y=[1.6,4,2.6,.9,3.6,2][i];for(const [h,R,t] of i%3===1?[[2.9,1.6,meat],[2.9,1.8,meat],[2.8,1.65,meat],[2.6,1.5,meat]]:[[3.1,1.65,meat],[1.7,1.15,leek],[3.2,1.8,meat],[1.7,1.15,leek],[2.9,1.6,meat]]){turn(m,[[y,R*.55],[y+h*.28,R],[y+h*.74,R*.96],[y+h,R*.5]],6,t,{...o,cap:true,seed:i*5+Math.round(y),j:.4,sz:.8});y+=h}};
   if(drinkIndex===2){[[-6.1,-1.4,24.5,-.2],[-3.6,1.5,27,-.1],[-1.2,-1.6,28.2,-.02],[1.3,1.5,26.4,.06],[3.8,-1.4,27.6,.13],[6.1,1.3,23.8,.22]].forEach((v,i)=>yakitori(...v,i))}
   else pack(0,0,foil);
-  if(beer){const x=4.7,t={c:[46,82,158],gloss:.6,f:(()=>{const L=wrap(18.2,4.5,beerLabel(18.2,.76,true),x,.2);return(o,c)=>o[1]>16.4||o[1]<1.2?[204,213,222]:L(o,c)})()};
+  if(beer){const x=4.7,t={c:[46,82,158],gloss:.6,fine:true,f:(()=>{const L=wrap(18.2,4.5,beerLabel(18.2,.76,true),x,.2);return(o,c)=>o[1]>16.4||o[1]<1.2?[204,213,222]:L(o,c)})()};
     turn(m,[[.6,3.7],[1.7,4.5],[7,4.5],[15.6,4.5],[17.2,3.8],[17.8,4],[18.2,3.8]],9,k=>k>6?LID:t,{x,z:.2,seed:12,j:.16});
     turn(m,[[18.2,1.1],[18.7,1]],6,{c:[168,178,188]},{x:x+.3,z:.9,seed:3,j:0,sz:.6})}
   // 마른오징어: 세모난 귀, 납작한 몸통, 늘어진 다리
   const sq={c:[240,164,104],f:(o,c)=>mix(c,[255,220,176],1.3*Math.max(0,mist(o[0]*.6+4,o[1]*.6)-.5))},S=(x,y)=>{const a=-.2,X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);return[4+X,8.4+Y,-1.2+wob(Math.round(x*3+y*7),4)*.8]};
   if(!drinkIndex){m.push([S(0,21),S(-5.9,14.4),S(0,15),sq],[S(0,21),S(5.9,14.4),S(0,15),sq],[S(-5.9,14.4),S(-1.9,13),S(0,15),sq],[S(5.9,14.4),S(1.9,13),S(0,15),sq]);
   quad(m,S(-2,15),S(2,15),S(2.7,4),S(-2.7,4),sq);for(let i=0;i<5;i++){const x=-2.4+i*1.2;m.push([S(x-.55,4),S(x+.55,4),S(x+wob(i,2)*2,-2.6-wob(i,3)*2),sq])}}
-  turn(m,[[0,8.2],[3.6,9.4],[8.4,8.9],[12.4,9.3],[14.8,8.5]],10,film,{cap:false,seed:15,j:1.9,sz:.5});
-  for(const p of [[[-8,14],[-9.2,19.4],[-7.6,23.6],[-5.2,23.2],[-4,18.6],[-3.6,14]],[[3,14],[5.4,18.4],[8.6,19.8],[11,18.2],[10,15.4],[8.4,13]]])
-    for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),u=(d-b)/L*.75,v=(a-c)/L*.75;quad(m,[a-u,b-v,3],[a+u,b+v,3],[c+u,d+v,3],[c-u,d-v,3],strap,i&1)}
-  return bake(m,0,0,K*2)});
+  // 얇은 비닐: 내용물에 눌려 불룩하고, 입구는 우글우글하며, 양옆이 그대로 손잡이로 이어진다
+  const film={c:[240,244,250],a:.15,film:true},N=26,rows=[[0,.62],[.5,.86],[1.6,1],[3.6,1.05],[6,1.03],[8.4,.99],[10.6,.95],[12.4,.96],[1,1.01]];
+  const skin=rows.map(([y,f],k)=>Array.from({length:N},(_,i)=>{const a=i/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a),side=Math.abs(c)**3,last=k===rows.length-1;
+    const fold=(mist(i*.9+3,k*.55+2)-.5)*1.5+Math.sin(a*5+k*.7)*.26*(k>4?1.5:.8)+(k>5?(mist(i*1.7+20,k)-.5)*1.3:0),Y=last?13.1+side*2.6+(mist(i*1.3+9,4)-.5)*2.1:y+(k&&k<7?(mist(i*.7,k+30)-.5)*.9:0)+(k===7?side*.9:0);
+    return[(9*f+fold*.55)*c+(y>8?.25:0),Y,(4.7*f+fold*.75)*s]}));
+  for(let k=1;k<skin.length;k++)for(let i=0;i<N;i++){const u=(i+1)%N;quad(m,skin[k-1][i],skin[k-1][u],skin[k][u],skin[k][i],film,(i+k)&1)}
+  for(let i=0;i<N;i++)m.push([skin[0][i],skin[0][(i+1)%N],[wob(7,1),.15,0],film]);
+  // 손잡이: 넓은 띠가 위로 갈수록 오그라든다. 하나는 서 있고 하나는 제 무게로 처졌다
+  const strap={...film,a:.3},band=(P,w0,sd)=>{const at=t=>{const q=t*(P.length-1),i=Math.min(P.length-2,Math.floor(q)),f=q-i,g=j=>P[clamp(j,0,P.length-1)];return[0,1,2].map(e=>{const[a,b,c,d]=[g(i-1)[e],g(i)[e],g(i+1)[e],g(i+2)[e]];return .5*(2*b+(c-a)*f+(2*a-5*b+4*c-d)*f*f+(3*b-a-3*c+d)*f**3)})};
+    const M=18,L=[];for(let i=0;i<=M;i++){const t=i/M,p=at(t),q=at(Math.min(1,t+.02)),o=at(Math.max(0,t-.02)),dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1,w=w0*(.4+.9*Math.abs(t-.5)**1.3*2.2)+(mist(i*.8+sd,3)-.5)*.5,cu=.55+wob(sd,i)*.5;
+      L.push([[p[0]-dy/l*w,p[1]+dx/l*w,p[2]-cu],[p[0]+wob(sd+4,i)*.3,p[1],p[2]+cu],[p[0]+dy/l*w,p[1]-dx/l*w,p[2]-cu*.6]])}
+    for(let i=1;i<=M;i++)for(let j=1;j<3;j++)quad(m,L[i-1][j-1],L[i-1][j],L[i][j],L[i][j-1],strap,(i+j)&1)};
+  band([[-7.7,12.6,2.6],[-8.7,16.6,2.2],[-8.8,20.4,1.2],[-7.4,23,.2],[-5.8,21.2,-.8],[-5.6,17,-1.6],[-6.6,12.8,-2.4]],1.15,3);
+  band([[6.2,12.6,2.8],[6.6,16.4,3],[8.4,19,2.8],[10.7,18.6,2.4],[11.6,16,1.8],[10.6,13.4,.8],[8.4,12.4,-1.6]],1.15,8);
+  return bake(m,0,0,2)});
 // 잔 밑에 깐 종이쪼가리
 const scrapArt=(c,own,s,z)=>baked('s'+c+own+z,()=>{const m=mesh(),n=own?8:9,p=Array.from({length:n},(_,i)=>{const a=(i+.5)/n*Math.PI*2,R=own?1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))*6.4:7.2+wob(s+3,i)*2.6;return[Math.cos(a+.2)*R,.2,Math.sin(a+.2)*R*1.25]});
   p.forEach(q=>{q[0]*=z;q[2]*=z});p.forEach((q,i)=>m.push([q,p[(i+1)%n],[wob(s,1)*3,.3,wob(s,2)*3],{c,j:.3}]));return bake(m)});
@@ -845,6 +904,7 @@ desk.on((cmd,v)=>{
   if(cmd==='show'){shown=v;hide();cv.hidden=$('hits').hidden=!v}
   if(cmd==='size'){toggle(false);ext=0;const r=innerWidth-pos.x-TW*S;S=v;if(dir<0)pos.x=innerWidth-TW*S-r;save();layout()}
   if(cmd==='layout')arrange(true);
+  if(cmd==='gfx')openGfx(true);
   if(cmd==='pour')pourMe();
   if(cmd==='quiet')pourMe(true);
   if(cmd==='reset'){hide();jobs.clear();queue=[];visit=null;wait=null;drinking.clear();hiddenTexts.clear();postedAt=drinkIndex=0;updateKind();Object.assign(me,{text:'',at:0,got:0,lvl:0,glow:0,lift:0});bub.draft='';toggle(false);seats=[];nextRound();pos=null;dir=-1;layout();save()}
@@ -855,6 +915,19 @@ let solid=false;const want=v=>{if(v!==solid)desk.solid(solid=v)};
 const over=e=>want(!!(bot.held||dr||document.elementFromPoint(e.clientX,e.clientY)?.closest('.hit,#bub')));
 addEventListener('mousemove',over);addEventListener('mouseup',e=>setTimeout(()=>over(e),30));document.addEventListener('mouseleave',()=>{if(!bot.held&&!dr)want(false)});
 setInterval(()=>{if(me.text&&!me.got&&!wait&&Date.now()-me.at>6*36e5){me.text='';me.at=0;save()}},6e4);
+
+/* ───────── 그래픽 조정 패널 ───────── */
+const KNOBS=[['sat','채도',0,100],['bright','밝기',0,100],['contrast','대비',0,100],['warm','따뜻함',0,100],['grain','그레인',0,100],['cell','그레인 크기',0,100],['facet','면 각짐',0,100],['steps','명암 단계',0,8],['gloss','광택',0,100],['dot','도트',0,5]];
+const gfx=$('gfx'),knobs={};let baking=0;
+function regfx(){if(baking)return;baking=requestAnimationFrame(()=>{baking=0;oven.clear();if(spatial)draw()})}
+function showGfx(){for(const b of gfx.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.g===GFX.style);
+  for(const[k]of KNOBS){const v=GFX[GFX.style][k];knobs[k].value=v;knobs[k].nextElementSibling.textContent=k==='steps'&&!v?'없음':k==='dot'&&!v?'곱게':v}}
+for(const[k,name,lo,hi]of KNOBS){const l=document.createElement('label'),i=document.createElement('input'),o=document.createElement('output');l.append(name,i,o);Object.assign(i,{type:'range',min:lo,max:hi,step:1,id:'g-'+k});knobs[k]=i;
+  i.oninput=()=>{GFX[GFX.style][k]=+i.value;showGfx();regfx()};i.onchange=()=>save();gfx.querySelector('.rows').append(l)}
+for(const b of gfx.querySelectorAll('.seg button'))b.onclick=()=>{GFX.style=b.dataset.g;showGfx();regfx();save()};
+function openGfx(v){if(v&&!spatial)setStyle(true);gfx.hidden=!v;$('g-open')?.setAttribute('aria-expanded',v);showGfx()}
+$('g-close').onclick=()=>openGfx(false);
+$('g-reset').onclick=()=>{GFX[GFX.style]={...STYLES[GFX.style]};showGfx();regfx();save()};
 
 /* ───────── 배치 바꾸기: 상 위의 물건을 끌어서 옮기고 고정한다 ───────── */
 // b는 물건이 놓인 바닥 위치, w·h는 잡는 영역, r은 상 밖으로 나가지 않게 하는 여유
