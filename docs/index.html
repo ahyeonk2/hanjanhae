@@ -155,6 +155,7 @@ body.mini #bub small{font:500 12.5px/23px Pretendard,sans-serif;color:#9c4a34}
 body.mini #bub textarea{font:500 15px/23px Pretendard,"Apple SD Gothic Neo",sans-serif}
 @media(pointer:coarse){body.mini #bub textarea{font-size:16px}}
 body.mini #bub textarea::placeholder{color:#8d8172}
+#bub .when,body.mini #bub .when{color:#8a7c6b}
 body.mini #bub .more{height:23px;color:#8a7c6b}
 body.mini #bub .acts{margin:7px 0 4px}
 body.mini #bub .acts button{min-height:30px;padding:0 12px;border-radius:6px;background:#efe4cb;font-size:13px}
@@ -301,9 +302,9 @@ let people=[],serial=0;
 const hiddenTexts=new Set();
 let roundStart=sv.roundStart||now();
 const pouredTexts=new Set(sv.pouredTexts||[]);
-function guest(look,text){
+function guest(look,text,at=now()-rnd(1,48)*6e4){
   const poured=pouredTexts.has(text);
-  return {id:serial++,look,text,lvl:poured?.92:0,poured,slosh:0,glow:poured?1:0,lift:0,gone:false};
+  return {id:serial++,look,text,at,lvl:poured?.92:0,poured,slosh:0,glow:poured?1:0,lift:0,gone:false};
 }
 function available(){return POOL.filter(t=>!hiddenTexts.has(t)&&!people.some(p=>p.text===t))}
 function freshPeople(){
@@ -322,14 +323,14 @@ function nextRound(){
   pouredTexts.clear();
   freshPeople();
 }
-if(sv.guests?.length)people=sv.guests.map(([i,text])=>guest(LOOKS[i],text));
+if(sv.guests?.length)people=sv.guests.map(([i,text,at])=>guest(LOOKS[i],text,Number.isFinite(at)?at:undefined));
 if(now()-roundStart>=COOLDOWN)nextRound();
 else if(!people.length)freshPeople();
 let seats=[],open=false,ext=0,EXT=0,dir=-1,flip=0,lastTouch=performance.now();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drink:DRINKS[drinkIndex].name,spatial,S,pos,gfx:GFX,lay:JSON.stringify(spots())===JSON.stringify(SPOTS)?undefined:spots(), // 기본 배치 그대로면 저장하지 않는다
     
   roundStart:roundStart-skew,pouredTexts:[...pouredTexts],
-  guests:people.filter(p=>!p.gone).map(p=>[LOOKS.indexOf(p.look),p.text])}))}catch{}};
+  guests:people.filter(p=>!p.gone).map(p=>[LOOKS.indexOf(p.look),p.text,Math.round(p.at-skew)])}))}catch{}};
 const vv=()=>{const v=visualViewport;return{w:innerWidth,h:v?Math.min(innerHeight,v.height+v.offsetTop):innerHeight}};
 const M=x=>lerp(x,TW-x,ease(flip));        // 왼쪽 벽에 붙으면 배치를 좌우로 뒤집는다
 // 상 위 물건들의 기본 자리 [가로, 세로]. 여기 숫자를 바꾸면 모두의 기본 배치가 바뀐다
@@ -905,11 +906,14 @@ function hide(){clearTimeout(bt);if(bub.kind==='write')bub.draft=$('say')?.value
 const closeSoon=(ms=320)=>{clearTimeout(bt);if(bub.kind!=='write'&&bub.kind!=='care')bt=setTimeout(hide,ms)};
 function say(t,x,y,ms){const b=show('say',x,y);line(b,t);putBub();bt=setTimeout(hide,ms)}
 function ago(t){const m=Math.round((now()-t)/6e4);return m<1?'방금 전':m<60?m+'분 전':Math.round(m/60)+'시간 전'}
-function peekMe(){if(bub.kind==='write'||bub.kind==='care'||bot.held||drinking.has(me)||!me.text&&!me.got&&!remaining())return;const b=show('me',myX(),MY.y-19);if(me.text)line(b,me.text);if(me.got&&me.lvl>.5)line(b,ago(me.got)+', 누군가 한 잔 따라두고 갔어요','small');if(remaining())line(b,cooldownText(),'small');putBub()}
+// 혼잣말을 남긴 시간. 말풍선이 떠 있는 동안에도 흐른다
+const when=(b,at)=>{const e=line(b,ago(at),'small');e.className='when';e.dataset.at=at};
+setInterval(()=>{for(const e of $('bub').querySelectorAll('.when'))e.textContent=ago(+e.dataset.at)},15000);
+function peekMe(){if(bub.kind==='write'||bub.kind==='care'||bot.held||drinking.has(me)||!me.text&&!me.got&&!remaining())return;const b=show('me',myX(),MY.y-19);if(me.text){line(b,me.text);if(me.at)when(b,me.at)}if(me.got&&me.lvl>.5)line(b,ago(me.got)+', 누군가 한 잔 따라두고 갔어요','small');if(remaining())line(b,cooldownText(),'small');putBub()}
 function peek(p,y){if(bub.kind==='write'||bub.kind==='care')return;const i=seats.indexOf(p);if(i<0||bub.p===p&&!$('bub').hidden){clearTimeout(bt);return}
   const b=show('peek',seatX(i),y||seatY(i)-18);bub.p=p;
   if(!p.text){line(b,'…');putBub();return}
-  const r=document.createElement('div');r.className='row';line(r,p.text);b.append(r);
+  const r=document.createElement('div');r.className='row';line(r,p.text);b.append(r);when(b,p.at);
   if(!y){const m=line(r,'⋯','button');m.className='more';m.setAttribute('aria-label','숨기기, 신고');m.onclick=()=>{if(b.querySelector('.acts'))return;const a=document.createElement('div');a.className='acts';
     const go=(t,msg)=>line(a,t,'button').onclick=()=>{hiddenTexts.add(p.text);p.gone=true;save();const x=seatX(i);layout();say(msg,x,96,1800)};go('숨기기','이제 보이지 않아요');go('신고','신고했어요. 이제 보이지 않아요');b.append(a);putBub()}}
   putBub()}
