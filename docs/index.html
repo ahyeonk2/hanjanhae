@@ -75,7 +75,7 @@ header .sp{flex:1}
 <div><dt>빈 잔 누르기</dt><dd>한마디 남기기 · 30분에 한 번</dd></div>
 <div><dt>테이블 누르기</dt><dd>가상 손님 보기 · ↻ 새로고침</dd></div>
 <div><dt>옆자리 잔 누르기</dt><dd>한 번 눌러 따라주기</dd></div>
-<div><dt>▸ 누르기</dt><dd>소주 · 맥주 · 사케</dd></div>
+<div><dt>▸ 소주 누르기</dt><dd>소주 · 맥주 · 사케 바꾸기</dd></div>
 </dl></aside>
 
 <style>
@@ -85,8 +85,7 @@ header .sp{flex:1}
 .table-tool:hover,.table-tool:focus-visible{background:#fff6d6}
 .table-tool:active{transform:translateY(2px);box-shadow:none}
 #shuffle{font-family:system-ui,sans-serif}
-#kind{font-family:system-ui,sans-serif;background:none;border:0;box-shadow:none;color:#ffe6ae;text-shadow:0 2px #301e26,0 0 3px #301e26;opacity:.72}
-body.mini #kind{color:#ff4027;text-shadow:0 0 2px #fff;opacity:1}body.mini #shuffle{color:#ff4528;background:#fffffff2;border:0;border-radius:50%;box-shadow:0 2px 5px #52678033}body.mini #bub{font-family:system-ui,sans-serif;background:#fff;--paper:#fff;--line:#ffffff00;border-radius:13px;box-shadow:0 4px 22px #2739462b;padding:10px 14px;color:#353447}body.mini #bub small{color:#e54632;font-family:inherit}#kind:hover,#kind:focus-visible{opacity:1;color:#fff}
+body.mini #shuffle{color:#ff4528;background:#fffffff2;border:0;border-radius:50%;box-shadow:0 2px 5px #52678033}body.mini #bub{font-family:system-ui,sans-serif;background:#fff;--paper:#fff;--line:#ffffff00;border-radius:13px;box-shadow:0 4px 22px #2739462b;padding:10px 14px;color:#353447}body.mini #bub small{color:#e54632;font-family:inherit}#kind:hover,#kind:focus-visible{opacity:1;color:#fff}
 #h-table{cursor:pointer}#h-table.drag{cursor:move}
 #h-bottle{cursor:grab;z-index:13}#h-bottle.held{cursor:grabbing}
 .glass{z-index:12}
@@ -111,6 +110,11 @@ body.mini #kind{color:#ff4027;text-shadow:0 0 2px #fff;opacity:1}body.mini #shuf
 #veil.on{opacity:1;pointer-events:auto}
 </style>
 <style>
+/* 술 바꾸기: 상 아래, 지금 술 이름과 함께 */
+#kind.table-tool{height:24px;padding:0 11px 0 9px;border:0;border-radius:12px;background:#2b211ce6;color:#fbeed6;box-shadow:none;opacity:1;text-shadow:none;transform:translateX(-50%);font:600 13px/24px Pretendard,"Apple SD Gothic Neo",sans-serif}
+#kind.table-tool:hover,#kind.table-tool:focus-visible{background:#4a3a31}
+#kind.table-tool:active{transform:translate(-50%,1px)}
+#kind i{font-style:normal;font-size:11px;color:#f0c069;margin-right:5px}
 /* 배치 바꾸기 */
 .move{z-index:15;cursor:grab;border:1.5px dashed #ffdf9e;border-radius:8px;background:#ffdf9e22;box-shadow:0 0 0 1px #3a1e1688}
 .move:hover,.move:focus-visible{background:#ffdf9e4d;outline:0}
@@ -134,7 +138,7 @@ body.mini #bub .acts button{background:#efe3c6;transform:rotate(.6deg);padding:3
 body.mini #bub .acts button+button{transform:rotate(-.9deg)}
 body.mini #shuffle{color:#231d1a;background:#c9a36d;border-radius:0;box-shadow:none;font-weight:700;clip-path:polygon(4% 8%,30% 0,62% 6%,96% 2%,100% 40%,94% 70%,98% 96%,64% 100%,36% 94%,6% 100%,0 62%,6% 34%)}
 body.mini #shuffle:hover{background:#dcb981}
-body.mini #kind{color:#b5301f;text-shadow:0 0 2px #fff8}
+
 /* 데모 배경: 옥색 벽과 누런 장판 */
 body.mini{background:linear-gradient(#0000 calc(100% - 151px),#7b5f3f 0 calc(100% - 142px),#0000 0),repeating-linear-gradient(90deg,#0000 0 118px,#a07f4433 118px 120px) 0 100%/100% 142px no-repeat,linear-gradient(#cdb074,#d9bf86) 0 100%/100% 142px no-repeat,radial-gradient(60% 40% at 78% 12%,#e4e4c955,#0000),#a9bcae;color:#2c2824}
 body.mini header{background:#38352e}body.mini header b,body.mini #clock{font:600 15px Pretendard,sans-serif}
@@ -400,7 +404,7 @@ function stepDrink(dt){for(const[g,d]of drinking){d.t+=dt;const t=d.t/1.15;g.lif
 const K=4,PITCH=.28,SUN=[-.47,.72,.51];
 const mesh=()=>[];
 const quad=(m,a,b,c,d,t,alt)=>alt?m.push([a,b,d,t],[b,c,d,t]):m.push([a,b,c,t],[a,c,d,t]);
-const wob=(seed,k)=>(hash(seed*131+7,k*17+3)-.5)*.62;
+const wob=(seed,k)=>(hash(seed*131+7,k*17+3)-.5)*.8;
 // 돌려 깎은 모양. rows는 바닥부터 [높이, 반지름], 꼭짓점마다 손으로 주무른 듯 어긋난다.
 function turn(m,rows,n,paint,{j=.22,seed=1,x=0,z=0,sx=1,sz=1,cap=true,bend}={}){
   const ring=rows.map(([y,r],k)=>Array.from({length:n},(_,i)=>{
@@ -422,21 +426,21 @@ const HALF=(()=>{const v=[SUN[0],SUN[1]+PITCH,SUN[2]+1],l=Math.hypot(...v);retur
 function bake(tris,deg=0,oy=0,k=K){
   const r=deg*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const near=new Map();
-  const list=tris.map(([a,b,c,t])=>{
+  const list=tris.map(([a,b,c,t],id)=>{
     const v=[a,b,c].map(o=>{const h=o[1]-oy,X=o[0]*cs+h*sn,Y=-o[0]*sn+h*cs,q=[X*k,(-Y+o[2]*PITCH)*k,o[2]+Y*PITCH,X,Y,o[2],o];
       x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);return q});
     const e=[3,4,5].map(i=>v[1][i]-v[0][i]),f=[3,4,5].map(i=>v[2][i]-v[0][i]);
     let n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]];const l=Math.hypot(...n)||1,g=(n[2]+n[1]*PITCH<0?-1:1)/l;
-    const q={v,t,n:n.map(z=>z*g),w:l,z:(v[0][2]+v[1][2]+v[2][2])/3};
+    const q={v,t,tone:1+(hash(id,77)-.5)*(t.a?.03:.1),n:n.map(z=>z*g),w:l,z:(v[0][2]+v[1][2]+v[2][2])/3};
     for(const p of v){const id=p[6].map(z=>Math.round(z*50)).join();let s=near.get(id);if(!s)near.set(id,s=[]);s.push(q)}
     return q});
   // 완만하게 이어지는 면끼리만 명암을 섞고, 꺾인 모서리는 각을 살린다
   for(const q of list)q.vn=q.v.map(p=>{const s=[0,0,0];for(const o of near.get(p[6].map(z=>Math.round(z*50)).join())){const d=o.n[0]*q.n[0]+o.n[1]*q.n[1]+o.n[2]*q.n[2];if(d>.42)for(let i=0;i<3;i++)s[i]+=o.n[i]*o.w}
-    const l=Math.hypot(...s)||1;return s.map((z,i)=>z/l*.74+q.n[i]*.26)});
+    const l=Math.hypot(...s)||1;return s.map((z,i)=>z/l*.4+q.n[i]*.6)});
   x0=Math.floor(x0)-1;y0=Math.floor(y0)-1;const w=Math.ceil(x1)-x0+2,h=Math.ceil(y1)-y0+2;
   const px=new Uint8ClampedArray(w*h*4),zb=new Float32Array(w*h).fill(-1e9),o=[0,0,0];
   const solid=list.filter(q=>(q.t.a??1)>=1),clear=list.filter(q=>(q.t.a??1)<1).sort((a,b)=>a.z-b.z);
-  for(const {v:[A,B,C],t,vn:[p,q,s]} of [...solid,...clear]){
+  for(const {v:[A,B,C],t,tone,vn:[p,q,s]} of [...solid,...clear]){
     const area=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]);if(Math.abs(area)<.02)continue;
     const al=t.a??1,shine=t.gloss??.12;
     for(let y=Math.max(0,Math.floor(Math.min(A[1],B[1],C[1])-y0));y<=Math.min(h-1,Math.ceil(Math.max(A[1],B[1],C[1])-y0));y++)
@@ -448,7 +452,7 @@ function bake(tris,deg=0,oy=0,k=K){
       for(let e=0;e<3;e++)o[e]=a*A[6][e]+b*B[6][e]+c*C[6][e];
       const nx=a*p[0]+b*q[0]+c*s[0],ny=a*p[1]+b*q[1]+c*s[1],nz=a*p[2]+b*q[2]+c*s[2];
       const col=t.f?t.f(o,t.c):t.c,lit=clamp(.4+.62*(nx*SUN[0]+ny*SUN[1]+nz*SUN[2])+.1*ny,0,1);
-      const dab=1+(mist(o[0]*.55+o[2]*.31+40,o[1]*.55+o[2]*.23+40)-.5)*(t.dab??.14);
+      const dab=tone+(mist(o[0]*.55+o[2]*.31+40,o[1]*.55+o[2]*.23+40)-.5)*(t.dab??.14);
       const hi=Math.max(0,nx*HALF[0]+ny*HALF[1]+nz*HALF[2])**22*shine*255;
       const R=col[0]*(.63+.49*lit)*dab+hi,G=col[1]*(.47+.62*lit)*dab+hi,B2=col[2]*(.48+.57*lit)*dab+hi*.9;
       const n=i*4;
@@ -729,10 +733,10 @@ function layout(){
   place($('h-table'),L,100,TW+L*-1+R,34);place($('h-me'),myX()-9,MY.y-18,18,21);place($('h-bottle'),M(HOME.x)-10,HOME.y-pivot()-2,20,pivot()+19);
   $('shuffle').hidden=!open||editing;$('kind').hidden=editing;
   place($('shuffle'),M(-14)-8,74,16,15);
-  place($('kind'),M(HOME.x+(spatial?12:-15))-7,HOME.y-15,14,15);
+  Object.assign($('kind').style,{left:pos.x+TW/2*S+'px',top:Math.min(gy()-9*S,vv().h-27)+'px'});
   if(editing){for(const t of THINGS)if(t.el?.isConnected){const h=typeof t.h==='function'?t.h():t.h;place(t.el,M(t.b.x)-t.w/2,t.b.y-h+3,t.w,h);t.el.style.zIndex=15+Math.round(t.b.y-90)}
     const f=$('fix'),v=vv();f.style.zIndex=60;f.style.left=clamp(pos.x+TW*S/2-f.offsetWidth/2,8,Math.max(8,innerWidth-f.offsetWidth-8))+'px';f.style.top=Math.max(8,gy()-(136-58)*S-f.offsetHeight-10)+'px'}
-  $('shuffle').style.fontSize=9*S+'px';$('kind').style.fontSize=9*S+'px';
+  $('shuffle').style.fontSize=9*S+'px';
   const hits=$('hits');hits.querySelectorAll('.other').forEach(e=>{if(!seats.some(p=>'o'+p.id===e.id&&!p.gone)||!open)e.remove()});
   if(open)seats.forEach((p,i)=>{if(p.gone)return;let e=$('o'+p.id);if(!e){e=document.createElement('button');e.id='o'+p.id;e.className='hit glass other';e.setAttribute('aria-label','다른 사람의 술잔');
       e.onpointerenter=()=>{lastTouch=performance.now();if(!bot.held)peek(p)};e.onpointerleave=ev=>{if(ev.pointerType==='mouse')closeSoon()};
@@ -760,7 +764,7 @@ function toggle(v=!open){lastTouch=performance.now();if(v===open)return;
 function setDir(){dir=pos.x+TW*S/2<innerWidth/2?1:-1}
 function updateKind(){
   const name=DRINKS[drinkIndex].name;
-  $('kind').textContent='▸';
+  {const i=document.createElement('i');i.textContent='▸';$('kind').replaceChildren(i,name)}
   $('kind').title=name+' · 술 바꾸기 / 우클릭으로 3D·도트 전환';
   $('kind').setAttribute('aria-label',name+' 선택됨, 다음 술로 바꾸기');
   $('h-bottle').setAttribute('aria-label',name+' 병, 끌어서 따르기');
