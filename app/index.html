@@ -416,11 +416,11 @@ function bottle(k,deg){const a=Math.round(deg/4)*4;return baked('b'+k+'_'+a,()=>
 /* 잔. 소주잔은 병 높이의 4분의 1 남짓, 바닥이 두꺼운 진짜 비율이다 */
 const CLEAR=[226,244,250];
 const CUPS={
- 4:{h:9.6,b:1.9,t:8.7,rows:[[0,3.5],[1.9,3.7],[5.6,4.15],[9.6,4.75]],n:9},
+ 4:{h:7,b:1.5,t:6.3,rows:[[0,2.6],[1.5,2.75],[4.1,3.05],[7,3.5]],n:9},
  5:{h:13.6,b:1.6,t:12.4,rows:[[0,5],[1.6,5.1],[7,5.2],[13.6,5.4]],n:9,handle:true},
- 6:{h:8,b:1,t:7.3,rows:[[0,2.3],[1,2.6],[4,3.7],[8,4.5]],n:9,solid:[252,244,224],f:(o,c)=>o[1]>6.9||o[1]<.9?[66,112,190]:c},
- 8:{h:12,b:1,t:11.2,rows:[[0,3.5],[5.6,4.1],[11.4,4.8],[12,5]],n:10,solid:[252,246,230],f:(o,c)=>Math.abs(o[1]-6.4-Math.sin(o[0]*1.2)*.6)<.8||Math.abs(o[1]-4.4-Math.sin(o[0]*1.2)*.6)<.35?[236,104,72]:c},
- 9:{h:10.6,b:1,t:9.9,rows:[[0,4.3],[.7,4.7],[5.4,4.7],[9.8,4.8],[10.6,5]],n:10,solid:[196,204,210],f:(o,c)=>Math.abs(o[1]-8)<.35||Math.abs(o[1]-2.6)<.35?[140,150,160]:c}
+ 6:{h:6.4,b:.9,t:5.8,rows:[[0,1.9],[.9,2.1],[3.2,3],[6.4,3.6]],n:9,solid:[252,244,224],f:(o,c)=>o[1]>5.5||o[1]<.75?[66,112,190]:c},
+ 8:{h:9,b:.9,t:8.4,rows:[[0,2.65],[4.2,3.1],[8.5,3.6],[9,3.8]],n:10,solid:[252,246,230],f:(o,c)=>Math.abs(o[1]-4.9-Math.sin(o[0]*1.6)*.45)<.6||Math.abs(o[1]-3.3-Math.sin(o[0]*1.6)*.45)<.28?[236,104,72]:c},
+ 9:{h:8,b:.8,t:7.4,rows:[[0,3.2],[.5,3.5],[4,3.5],[7.4,3.6],[8,3.8]],n:10,solid:[196,204,210],f:(o,c)=>Math.abs(o[1]-6.1)<.28||Math.abs(o[1]-1.9)<.28?[140,150,160]:c}
 };
 const MUGS=[4,9,8,4,4];
 const mug=g=>g.look&&drinkIndex===0?MUGS[g.look.m]:4+drinkIndex;
@@ -469,7 +469,12 @@ function clayTable(l,r){const a=Math.round(l),b=Math.round(r),k=ext!==0&&ext!==E
 
 /* 안주는 술 따라 바뀐다. 소주: 땅콩과 마른오징어 / 맥주: 치킨과 과자 / 사케: 완두콩과 어묵꼬치 */
 const basketArt=()=>baked('basket'+drinkIndex,()=>{const m=mesh(),red={c:[232,72,54],gloss:.3,f:(o,c)=>{const a=Math.atan2(o[2],o[0])*7/Math.PI*2;return o[1]>1&&o[1]<5&&Math.abs(a-Math.round(a))<.24&&Math.abs(o[1]*.62-Math.round(o[1]*.62))<.3?[142,28,26]:c}};
-  turn(m,[[0,6.6],[5.6,9],[5.9,9.7],[6.6,9.6]],11,red,{cap:false,seed:4,j:.35});turn(m,[[6.6,9.6],[6.4,8.6],[2.4,7],[2.3,.1]],11,{c:[184,46,38]},{cap:false,seed:4,j:.35});
+  // 소주는 소쿠리, 맥주는 줄무늬 치킨 통, 사케는 납작한 도자기 그릇
+  if(drinkIndex===1){const bucket={c:[255,246,230],gloss:.2,f:(o,c)=>o[1]>5.7||Math.floor((Math.atan2(o[2],o[0])/Math.PI+1)*8)%2?[230,66,50]:c};
+    turn(m,[[0,5.9],[5.8,8],[6.4,8.3],[6.6,7.8]],12,bucket,{cap:false,seed:4,j:.12});turn(m,[[6.5,7.8],[2.6,6.4],[2.5,.1]],12,{c:[226,206,178]},{cap:false,seed:4,j:.12})}
+  else if(drinkIndex===2){const bowl={c:[250,243,226],gloss:.4,f:(o,c)=>o[1]>4.1||Math.abs(o[1]-2.5)<.28?[66,112,190]:c};
+    turn(m,[[0,3.9],[.9,4],[1.3,5.4],[3.6,8.4],[4.8,9.3],[5,8.9]],12,bowl,{cap:false,seed:4,j:.16});turn(m,[[4.9,8.9],[2.6,7],[2,.1]],12,{c:[240,232,214]},{cap:false,seed:4,j:.16})}
+  else{turn(m,[[0,6.6],[5.6,9],[5.9,9.7],[6.6,9.6]],11,red,{cap:false,seed:4,j:.35});turn(m,[[6.6,9.6],[6.4,8.6],[2.4,7],[2.3,.1]],11,{c:[184,46,38]},{cap:false,seed:4,j:.35});}
   const nut=(x,y,z,a,i)=>{for(const k of [-1,1]){const X=x+Math.cos(a)*k*1.25,Z=z+Math.sin(a)*k*1.25,Y=y+k*wob(i,8)*1.2,R=k>0?1.55:1.75;
     turn(m,[[Y-R*.8,.4],[Y-R*.2,R],[Y+R*.45,R*.85],[Y+R*.85,.3]],6,{c:i%4===3?[214,148,78]:[244,196,118],gloss:.2,dab:.3},{x:X,z:Z,seed:i*3+k,j:.3})}};
   // 닭다리: 울퉁불퉁한 튀김옷에 뼈 끝이 삐죽
@@ -479,9 +484,9 @@ const basketArt=()=>baked('basket'+drinkIndex,()=>{const m=mesh(),red={c:[232,72
   // 완두콩: 콩알 세 개가 비치는 꼬투리
   const pod=(x,y,z,a,i)=>{for(const k of [-1,0,1]){const X=x+Math.cos(a)*k*1.8,Z=z+Math.sin(a)*k*1.8,Y=y+k*wob(i,8)*1.6,R=k?1.25:1.6;
     turn(m,[[Y-R*.8,.4],[Y-R*.2,R],[Y+R*.45,R*.85],[Y+R*.85,.3]],6,{c:i%3===2?[104,172,62]:[148,208,82],gloss:.3},{x:X,z:Z,seed:i*3+k+90,j:.2})}};
-  if(drinkIndex===1){leg(-4.8,4.2,.4,-.42,1);leg(4.9,4.2,.2,.45,2);leg(-1,4.8,-2.6,-.08,3);leg(1.2,3.6,3.2,.2,4);return bake(m)}
-  if(drinkIndex===2){for(let i=0;i<8;i++){const a=i/8*Math.PI*2;pod(Math.cos(a)*5.6,6.3+wob(i,1),Math.sin(a)*5.2,a+1.1+wob(i,2),i)}
-    for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.6;pod(Math.cos(a)*2.6,8.2+wob(i,5),Math.sin(a)*2.4,a+wob(i,6)*3,i+20)}pod(.2,9.9,.3,.5,31);return bake(m)}
+  if(drinkIndex===1){leg(-4.1,4.4,.4,-.4,1);leg(4.2,4.4,.2,.42,2);leg(-1,4.8,-2.6,-.08,3);leg(1.2,3.6,3.2,.2,4);return bake(m)}
+  if(drinkIndex===2){for(let i=0;i<8;i++){const a=i/8*Math.PI*2;pod(Math.cos(a)*5.4,5.1+wob(i,1),Math.sin(a)*5.2,a+1.1+wob(i,2),i)}
+    for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.6;pod(Math.cos(a)*2.5,6.8+wob(i,5),Math.sin(a)*2.4,a+wob(i,6)*3,i+20)}pod(.2,8.3,.3,.5,31);return bake(m)}
   for(let i=0;i<9;i++){const a=i/9*Math.PI*2;nut(Math.cos(a)*6.3,6.4+wob(i,1),Math.sin(a)*5.8,a+1.2+wob(i,2),i)}
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.5;nut(Math.cos(a)*3,8.3+wob(i,5),Math.sin(a)*2.8,a+wob(i,6)*3,i+20)}
   nut(.3,10.1,.4,.4,31);
@@ -507,8 +512,8 @@ const bagArt=()=>baked('bag'+drinkIndex,()=>{const m=mesh(),film={c:[250,252,255
     for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),u=(d-b)/L*.75,v=(a-c)/L*.75;quad(m,[a-u,b-v,3],[a+u,b+v,3],[c+u,d+v,3],[c-u,d-v,3],strap,i&1)}
   return bake(m)});
 // 잔 밑에 깐 종이쪼가리
-const scrapArt=(c,own,s)=>baked('s'+c+own,()=>{const m=mesh(),n=own?8:9,p=Array.from({length:n},(_,i)=>{const a=(i+.5)/n*Math.PI*2,R=own?1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))*6.4:7.2+wob(s+3,i)*2.6;return[Math.cos(a+.2)*R,.2,Math.sin(a+.2)*R*1.25]});
-  p.forEach((q,i)=>m.push([q,p[(i+1)%n],[wob(s,1)*3,.3,wob(s,2)*3],{c,j:.3}]));return bake(m)});
+const scrapArt=(c,own,s,z)=>baked('s'+c+own+z,()=>{const m=mesh(),n=own?8:9,p=Array.from({length:n},(_,i)=>{const a=(i+.5)/n*Math.PI*2,R=own?1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))*6.4:7.2+wob(s+3,i)*2.6;return[Math.cos(a+.2)*R,.2,Math.sin(a+.2)*R*1.25]});
+  p.forEach(q=>{q[0]*=z;q[2]*=z});p.forEach((q,i)=>m.push([q,p[(i+1)%n],[wob(s,1)*3,.3,wob(s,2)*3],{c,j:.3}]));return bake(m)});
 
 function oval(x,y,w,h,color){cx.beginPath();cx.ellipse(x,y,w,h,0,0,Math.PI*2);cx.fillStyle=color;cx.fill()}
 function ink(d,c,w=0){const p=new Path2D(d);if(w){cx.lineWidth=w;cx.strokeStyle=c;cx.stroke(p)}else{cx.fillStyle=c;cx.fill(p)}}
@@ -521,8 +526,8 @@ function table3D(){
 }
 function cup3D(g,x,y,alpha){
   cx.save();cx.globalAlpha=alpha;
-  if(g.text||!g.look)put(scrapArt(g.look?g.look.c.map((v,i)=>Math.round(v*.6+[150,132,104][i]*.4)):[186,138,84],!g.look,g.look?.m||0),x,y);
-  shadow(x+1.2,y+.4,6.6,2.1);
+  if(g.text||!g.look)put(scrapArt(g.look?g.look.c.map((v,i)=>Math.round(v*.6+[150,132,104][i]*.4)):[186,138,84],!g.look,g.look?.m||0,drinkIndex===1?1:.8),x,y);
+  {const z=drinkIndex===1?1:.76;shadow(x+1.2*z,y+.4,6.6*z,2.1*z)}
   put(cup(mug(g),g.lvl),x,y-g.lift*11);
   cx.restore()
 }
@@ -806,7 +811,7 @@ setInterval(()=>{if(me.text&&!me.got&&!wait&&Date.now()-me.at>6*36e5){me.text=''
 /* ───────── 배치 바꾸기: 상 위의 물건을 끌어서 옮기고 고정한다 ───────── */
 // b는 물건이 놓인 바닥 위치, w·h는 잡는 영역, r은 상 밖으로 나가지 않게 하는 여유
 const THINGS=[
-  {k:'bag',name:'안주 봉투',b:BAG,w:24,h:30,r:9},{k:'basket',name:'안주 소쿠리',b:NUTS,w:20,h:16,r:7},
+  {k:'bag',name:'안주 봉투',b:BAG,w:24,h:30,r:9},{k:'basket',name:'안주 그릇',b:NUTS,w:20,h:16,r:7},
   {k:'bottle',name:'술병',b:FOOT,w:15,h:()=>pivot()+19,r:6},{k:'me',name:'내 잔',b:MY,w:16,h:()=>drinkIndex===1?17:14,r:5}];
 const spots=()=>Object.fromEntries(THINGS.map(t=>[t.k,[t.b.x,t.b.y].map(v=>Math.round(v*2)/2)]));
 function keepOn(t,x,y){const rx=42-t.r*.9,ry=11,u=(x-42)/rx,v=(y-109)/ry,d=Math.max(1,Math.hypot(u,v));t.b.x=42+u/d*rx;t.b.y=109+v/d*ry;
