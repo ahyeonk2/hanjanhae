@@ -6,14 +6,12 @@
 <title>한잔해 데모</title>
 <meta name="claude:search" content="한잔해, a miniature desktop companion demo in Korean. A tiny snack table with a glass and bottle floats over a pretend night-time desktop. Click the empty glass to leave a short anonymous mutter, click the table to widen it and read what others left, and drag the bottle to fill their glasses. Virtual pet style, cozy retro game look, simulated users.">
 <style>
-@font-face{font-family:G14;src:url(Galmuri14.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Magic;src:url(Gaegu-Bold.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:G11;src:url(Galmuri11.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Pretendard;src:url(PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:swap}
 :root{color-scheme:light;--ink:#2b1712;--paper:#fff3d6;--line:#3a1e16;--red:#c2412a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#33243f;color:var(--ink);font:15px/1.6 G14,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body{margin:0;overflow:hidden;background:#33243f;color:var(--ink);font:15px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 button,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px dashed #ffb45c;outline-offset:2px}
@@ -22,7 +20,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </head>
 <body>
 <style>
-body.mini #wall{opacity:0}body.mini{background:linear-gradient(150deg,#c5dff6,#e5f5ff 62%,#dceefb);color:#322f40}body.mini header{background:#394660}body.mini #note,body.mini #work{border-radius:16px;overflow:hidden;box-shadow:0 9px 26px #46608622;font-family:system-ui,sans-serif}body.mini #work h1{background:#fff;border-bottom:1px solid #e1e8ed}body.mini #work{background:#ffffffcf}body.mini #note{background:#fffdf4}body.mini #note dt{color:#e83c21;font-weight:700}#wall{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+body.mini #wall{opacity:0}body.mini{background:linear-gradient(150deg,#c5dff6,#e5f5ff 62%,#dceefb);color:#322f40}body.mini header{background:#394660}body.mini #note,body.mini #work{border-radius:16px;overflow:hidden;box-shadow:0 9px 26px #46608622;font-family:Pretendard,system-ui,sans-serif}body.mini #work h1{background:#fff;border-bottom:1px solid #e1e8ed}body.mini #work{background:#ffffffcf}body.mini #note{background:#fffdf4}body.mini #note dt{color:#e83c21;font-weight:700}#wall{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 header{position:fixed;inset:0 0 auto;height:44px;display:flex;align-items:center;gap:18px;padding:0 8px 0 16px;background:#1d1428;color:#f4e4d0;z-index:30}
 header b{font-weight:400}
 header .sp{flex:1}
@@ -76,13 +74,13 @@ header .sp{flex:1}
 <div><dt>빈 잔 누르기</dt><dd>한마디 남기기 · 30분에 한 번</dd></div>
 <div><dt>테이블 누르기</dt><dd>가상 손님 보기 · ↻ 새로고침</dd></div>
 <div><dt>옆자리 잔 누르기</dt><dd>한 번 눌러 따라주기</dd></div>
-<div><dt>▸ 누르기</dt><dd>소주 · 와인 · 맥주 · 사케</dd></div>
+<div><dt>▸ 누르기</dt><dd>소주 · 맥주 · 사케</dd></div>
 </dl></aside>
 
 <style>
 #cv{position:fixed;left:0;top:0;pointer-events:none;image-rendering:pixelated;z-index:10}
 .hit{position:fixed;z-index:11;touch-action:none;-webkit-tap-highlight-color:transparent}
-.table-tool{background:#ffe6ae;color:#49292a;border:2px solid #512f2a;box-shadow:0 2px #301e26,inset 0 -2px #dea46d;font-family:G11,sans-serif;line-height:1;white-space:nowrap}
+.table-tool{background:#ffe6ae;color:#49292a;border:2px solid #512f2a;box-shadow:0 2px #301e26,inset 0 -2px #dea46d;font-family:Pretendard,sans-serif;line-height:1;white-space:nowrap}
 .table-tool:hover,.table-tool:focus-visible{background:#fff6d6}
 .table-tool:active{transform:translateY(2px);box-shadow:none}
 #shuffle{font-family:system-ui,sans-serif}
@@ -96,7 +94,7 @@ body.mini #kind{color:#ff4027;text-shadow:0 0 2px #fff;opacity:1}body.mini #shuf
 #bub::after{width:4px;margin-left:-2px;top:calc(100% + 4px);height:2px;box-shadow:-2px 0 var(--line),2px 0 var(--line),0 2px var(--line)}
 #bub.pop{animation:pop .18s steps(3)}
 #bub.float{animation:flo 3.2s steps(16) forwards}
-#bub small{display:block;font:12px/1.6 G11,sans-serif;color:#8a4a2c}
+#bub small{display:block;font:12px/1.6 Pretendard,sans-serif;color:#8a4a2c}
 #bub.no{animation:no .3s steps(6)}
 #bub textarea{display:block;width:220px;border:0;background:none;resize:none;outline:0;padding:0;overflow:hidden;font-size:15px;line-height:24px}
 @media(pointer:coarse){#bub textarea{font-size:16px}}
@@ -112,13 +110,13 @@ body.mini #kind{color:#ff4027;text-shadow:0 0 2px #fff;opacity:1}body.mini #shuf
 #veil.on{opacity:1;pointer-events:auto}
 </style>
 <style>
-/* 박스를 찢어 매직으로 쓴 쪽지 */
-body.mini #bub,body.mini #note,body.mini #menu,body.mini header b,body.mini #clock{-webkit-text-stroke:.55px;letter-spacing:-.045em;word-spacing:-.12em;word-break:keep-all}
-body.mini #bub{font:700 19px/1.3 Magic,"Apple SD Gothic Neo",sans-serif;color:#231d1a;background:none;box-shadow:none;border-radius:0;padding:12px 17px 13px;rotate:-1.1deg;filter:drop-shadow(1px 3px 2px #2b1d1055)}
+/* 박스를 찢어 만든 쪽지 */
+body.mini #bub,body.mini #note,body.mini #menu,body.mini header b,body.mini #clock{letter-spacing:-.01em;word-break:keep-all}
+body.mini #bub{font:600 15px/1.5 Pretendard,"Apple SD Gothic Neo",sans-serif;color:#231d1a;background:none;box-shadow:none;border-radius:0;padding:12px 17px 13px;rotate:-1.1deg;filter:drop-shadow(1px 3px 2px #2b1d1055)}
 body.mini #bub::before{left:0;top:0;width:100%;height:100%;margin:0;z-index:-1;box-shadow:none;background:linear-gradient(#ead4ab,#ead4ab) 0 0/100% 3px no-repeat,repeating-linear-gradient(90deg,#0000 0 6px,#8a663522 6px 8px),#c9a36d;clip-path:polygon(0 5%,9% 1%,21% 5%,34% 0,48% 4%,63% 1%,77% 5%,90% 0,100% 6%,98.6% 30%,100% 55%,98.8% 80%,100% 96%,88% 100%,72% 96%,57% 100%,41% 96.5%,26% 100%,11% 96%,1% 100%,1.2% 72%,0 48%,1.4% 25%)}
 body.mini #bub::after{left:var(--t,50%);top:calc(100% - 3px);width:15px;height:12px;margin-left:-8px;box-shadow:none;background:#c9a36d;clip-path:polygon(0 0,100% 0,62% 100%)}
-body.mini #bub small{font:700 15px/1.35 Magic,sans-serif;color:#a5301f}
-body.mini #bub textarea{font:700 19px/24px Magic,"Apple SD Gothic Neo",sans-serif}
+body.mini #bub small{font:500 12.5px/1.5 Pretendard,sans-serif;color:#a5301f}
+body.mini #bub textarea{font:600 15px/24px Pretendard,"Apple SD Gothic Neo",sans-serif}
 body.mini #bub textarea::placeholder{color:#6f5436}
 body.mini #bub .more{color:#5e3f22}
 body.mini #bub .acts button{background:#efe3c6;transform:rotate(.6deg);padding:3px 12px}
@@ -128,14 +126,14 @@ body.mini #shuffle:hover{background:#dcb981}
 body.mini #kind{color:#b5301f;text-shadow:0 0 2px #fff8}
 /* 데모 배경: 옥색 벽과 누런 장판 */
 body.mini{background:linear-gradient(#0000 calc(100% - 151px),#7b5f3f 0 calc(100% - 142px),#0000 0),repeating-linear-gradient(90deg,#0000 0 118px,#a07f4433 118px 120px) 0 100%/100% 142px no-repeat,linear-gradient(#cdb074,#d9bf86) 0 100%/100% 142px no-repeat,radial-gradient(60% 40% at 78% 12%,#e4e4c955,#0000),#a9bcae;color:#2c2824}
-body.mini header{background:#38352e}body.mini header b,body.mini #clock{font:700 20px Magic,sans-serif}
+body.mini header{background:#38352e}body.mini header b,body.mini #clock{font:600 15px Pretendard,sans-serif}
 body.mini #work{border-radius:3px;background:#fbfaf5;box-shadow:0 0 0 1px #5a564a66,3px 5px 0 #38352e33}
 body.mini #work h1{background:#e3dfd3;border-bottom:1px solid #b9b3a2}
 body.mini #work h1 i{background:#a19a88}
-body.mini #note{font:700 21px/1.25 Magic,"Apple SD Gothic Neo",sans-serif;overflow:visible;border-radius:0;color:#231d1a;background:linear-gradient(#ead4ab,#ead4ab) 0 0/100% 4px no-repeat,repeating-linear-gradient(90deg,#0000 0 9px,#8a663520 9px 12px),#c9a36d;box-shadow:none;rotate:1.3deg;padding:26px 22px 20px;clip-path:polygon(0 1.5%,12% 0,27% 1.4%,41% .2%,60% 1.6%,78% 0,100% 1.2%,99.2% 22%,100% 47%,98.8% 71%,100% 99%,83% 98.4%,66% 100%,48% 98.6%,30% 100%,14% 98.4%,.6% 100%,1.2% 74%,0 50%,1% 24%)}
-body.mini #note dt{color:#a5301f}
-body.mini #menu{font:700 18px/1.3 Magic,sans-serif;background:#e9dcbc;box-shadow:0 0 0 1px #6b563a,3px 4px 0 #38352e44}
-@media(max-width:860px){body.mini #note{font-size:17px;padding:14px 16px}}
+body.mini #note{font:500 15px/1.6 Pretendard,"Apple SD Gothic Neo",sans-serif;overflow:visible;border-radius:0;color:#231d1a;background:linear-gradient(#ead4ab,#ead4ab) 0 0/100% 4px no-repeat,repeating-linear-gradient(90deg,#0000 0 9px,#8a663520 9px 12px),#c9a36d;box-shadow:none;rotate:1.3deg;padding:26px 22px 20px;clip-path:polygon(0 1.5%,12% 0,27% 1.4%,41% .2%,60% 1.6%,78% 0,100% 1.2%,99.2% 22%,100% 47%,98.8% 71%,100% 99%,83% 98.4%,66% 100%,48% 98.6%,30% 100%,14% 98.4%,.6% 100%,1.2% 74%,0 50%,1% 24%)}
+body.mini #note dt{color:#8f2718;font-weight:700}
+body.mini #menu{font:500 15px/1.4 Pretendard,sans-serif;background:#e9dcbc;box-shadow:0 0 0 1px #6b563a,3px 4px 0 #38352e44}
+@media(max-width:860px){body.mini #note{font-size:14px;padding:14px 16px}}
 </style>
 <canvas id="cv" width="360" height="150" aria-hidden="true"></canvas>
 <div id="hits">
@@ -167,7 +165,6 @@ const WOOD=['#24110e','#3d2018','#5a3120','#7a4628','#985c31','#b6763d','#d1954f
 const GREEN=['#08301f','#0f5233','#197a47','#2f9f5b','#5cc77d','#c4f5c4'].map(hex);
 const DRINKS=[
   {name:'소주',palette:GREEN,liquid:[178,214,232]},
-  {name:'와인',palette:['#240e20','#42152a','#6e1d35','#9e2942','#da6470','#ffb5ad'].map(hex),liquid:[177,33,73]},
   {name:'맥주',palette:['#391913','#60280e','#93400d','#cd7116','#ecac37','#ffe990'].map(hex),liquid:[248,166,38]},
   {name:'사케',palette:['#192649','#294575','#416da4','#739ecc','#a6d9ec','#e3ffff'].map(hex),liquid:[164,219,231]}
 ];
@@ -177,7 +174,6 @@ const LOOKS=[['#e2543b',0],['#4f8fd0',1],['#f0c23c',2],['#e88bb0',3],['#8d6fd1',
 // 위에서 아래로 한 줄씩 읽는 반폭(픽셀). 바닥은 회전축 아래 14px에 맞춘다.
 const profiles={
   소주:'2222222222233455666666666666666666665',
-  와인:'22211111111111234566666666666666666666665',
   맥주:'22222222222333445666666666666666666666666665',
   사케:'5543322234567788999999988877655'
 };
@@ -204,16 +200,6 @@ function makeBottle(dot,kind){
             if(x*x+q*q<=10&&(x-1.6)**2+(q+1.25)**2>6)k=dt;
             if(y===27&&a<=4)k=g[1];
             if(y===28&&a<=2)k=g[3];
-          }
-          break;
-        }
-        case '와인': {
-          if(y<9)k=y===0||y===7?gold:x<0?red:x===0?g[2]:g[0];
-          if(y>=21&&y<=34&&a<5){
-            k=y===21||y===34?gold:x===4?shadow:paper;
-            if(Math.abs(y-26)+a<=3)k=ink;
-            if(Math.abs(y-26)+a<=1)k=dt;
-            if(y===31&&a<=3||y===32&&a<=1)k=ink;
           }
           break;
         }
@@ -267,7 +253,7 @@ const me={text:sv.text||'',at:sv.at||0,got:sv.got||0,lvl:sv.got?.92:0,slosh:0,gl
 /* 창을 닫아둔 사이에도 누군가 들어줬다면, 다시 열었을 때 잔은 이미 차 있다 */
 const COOLDOWN=30*60*1000;
 let spatial=sv.spatial!==false;
-let postedAt=sv.postedAt||me.at,drinkIndex=DRINKS[sv.drinkIndex]?Number(sv.drinkIndex):0;
+let postedAt=sv.postedAt||me.at,drinkIndex=Math.max(0,DRINKS.findIndex(d=>d.name===(sv.drink||{2:'맥주',3:'사케'}[sv.drinkIndex])));
 const remaining=()=>Math.max(0,postedAt+COOLDOWN-now());
 const cooldownText=()=>Math.ceil(remaining()/60000)+'분 뒤에 새 한마디를 남길 수 있어요';
 if(me.text&&Date.now()-me.at>6*36e5){me.text='';me.got=me.lvl=me.glow=0}
@@ -301,7 +287,7 @@ if(sv.guests?.length)people=sv.guests.map(([i,text])=>guest(LOOKS[i],text));
 if(now()-roundStart>=COOLDOWN)nextRound();
 else if(!people.length)freshPeople();
 let seats=[],open=false,ext=0,EXT=0,dir=-1,flip=0,lastTouch=performance.now();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drinkIndex,spatial,S,pos,
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({text:me.text,at:me.at?me.at-skew:0,got:me.got?me.got-skew:0,postedAt:postedAt?postedAt-skew:0,drink:DRINKS[drinkIndex].name,spatial,S,pos,
   roundStart:roundStart-skew,pouredTexts:[...pouredTexts],
   guests:people.filter(p=>!p.gone).map(p=>[LOOKS.indexOf(p.look),p.text])}))}catch{}};
 const vv=()=>{const v=visualViewport;return{w:innerWidth,h:v?Math.min(innerHeight,v.height+v.offsetTop):innerHeight}};
@@ -455,15 +441,13 @@ function baked(key,make){let s=oven.get(key);if(!s){if(oven.size>=160)oven.delet
 const snap=v=>Math.round(v*K)/K;
 function put(s,x,y,alpha=1){cx.save();cx.globalAlpha*=alpha;cx.imageSmoothingEnabled=false;cx.drawImage(s.c,snap(x)+s.x,snap(y)+s.y,s.c.width/K,s.c.height/K);cx.restore()}
 
-/* 술병 네 가지. 높이는 실제 병 비율을 따른다 */
-const TALL=[36,40,43,30];
+/* 술병 세 가지. 높이는 실제 병 비율을 따른다 */
+const TALL=[36,43,30];
 const paper=[226,211,172],speck=(o,c,d)=>hash(Math.floor(o[0]*2.2),Math.floor(o[1]*2.2)+Math.floor(o[2])*9)>d?c.map(v=>v*.86):c;
 const BOTTLES=[
  {rows:[[0,4.8],[1,5.5],[6,5.6],[12,5.5],[17.4,5.6],[20,5.2],[22.6,4],[26,2.6],[32.8,2.1],[33.2,2.65],[35,2.6],[36,2.3]],c:[62,132,66],f:(o,c)=>{
    const [x,y,z]=o;if(z>0&&y>6.6&&y<16.8&&!(x>2.4&&y<10.6-x*.5)){const q=x*x+(y-12.4)**2,w=(x-1.3)**2+(y-13.3)**2;return q<6.6&&w>3.6?[205,66,38]:y>7.8&&y<8.8&&Math.abs(x)<3?[36,92,62]:speck(o,paper,.82)}
    return (Math.abs(y-5.3)<.8||Math.abs(y-18)<.8)&&hash(Math.floor(x*2.6),Math.floor(y*2.6))>.4?[142,176,130]:c}},
- {rows:[[0,5.3],[1,5.9],[8,5.9],[16,5.9],[24,5.9],[27,5.1],[29.6,2.9],[32,2.1],[38.2,2],[38.5,2.5],[40,2.3]],c:[74,28,42],f:(o,c)=>{
-   const [x,y,z]=o;if(y>32)return [150,38,50];if(z>0&&y>8&&y<19.5&&Math.abs(x)<4.9){return Math.abs(x)+Math.abs(y-15)<2.9?[120,30,42]:y>9.4&&y<10.3&&Math.abs(x)<3?[132,104,72]:speck(o,paper,.84)}return c}},
  {rows:[[0,4.7],[1,5.5],[9,5.5],[18,5.5],[27,5.5],[30,4.8],[33.6,3],[40.4,2.2],[40.8,2.7],[42,2.7],[43,2.4]],c:[134,68,30],f:(o,c)=>{
    const [x,y,z]=o,q=x*x*1.7+(y-15)**2;if(z>0&&q<42)return q>30?[196,136,54]:q<13?[160,46,30]:speck(o,paper,.84);return c}},
  {rows:[[0,5],[1.4,6.8],[7.5,8.9],[13.6,8.4],[18,6.2],[22,3.2],[25,2.7],[28,3.3],[30,4.5]],c:[224,214,190],f:(o,c)=>{
@@ -477,27 +461,26 @@ function bottle(k,deg){const a=Math.round(deg/4)*4;return baked('b'+k+'_'+a,()=>
 const CLEAR=[222,234,232];
 const CUPS={
  4:{h:9.6,b:1.9,t:8.7,rows:[[0,3.5],[1.9,3.7],[5.6,4.15],[9.6,4.75]],n:9},
- 5:{h:17,b:8,t:13,rows:[[0,4.1],[.5,3.7],[1.1,.75],[7,.65],[8,2],[10,4.3],[12.6,5.1],[15,4.9],[17,4.3]],n:9},
- 6:{h:13.6,b:1.6,t:12.4,rows:[[0,5],[1.6,5.1],[7,5.2],[13.6,5.4]],n:9,handle:true},
- 7:{h:8,b:1,t:7.3,rows:[[0,2.3],[1,2.6],[4,3.7],[8,4.5]],n:9,solid:[226,216,194],f:(o,c)=>o[1]>6.9||o[1]<.9?[58,82,132]:c},
+ 5:{h:13.6,b:1.6,t:12.4,rows:[[0,5],[1.6,5.1],[7,5.2],[13.6,5.4]],n:9,handle:true},
+ 6:{h:8,b:1,t:7.3,rows:[[0,2.3],[1,2.6],[4,3.7],[8,4.5]],n:9,solid:[226,216,194],f:(o,c)=>o[1]>6.9||o[1]<.9?[58,82,132]:c},
  8:{h:12,b:1,t:11.2,rows:[[0,3.5],[5.6,4.1],[11.4,4.8],[12,5]],n:10,solid:[230,222,202],f:(o,c)=>Math.abs(o[1]-6.4-Math.sin(o[0]*1.2)*.6)<.8||Math.abs(o[1]-4.4-Math.sin(o[0]*1.2)*.6)<.35?[176,96,66]:c},
  9:{h:10.6,b:1,t:9.9,rows:[[0,4.3],[.7,4.7],[5.4,4.7],[9.8,4.8],[10.6,5]],n:10,solid:[150,150,144],f:(o,c)=>Math.abs(o[1]-8)<.35||Math.abs(o[1]-2.6)<.35?[104,104,100]:c}
 };
 const MUGS=[4,9,8,4,4];
 const mug=g=>g.look&&drinkIndex===0?MUGS[g.look.m]:4+drinkIndex;
 const radius=(rows,y)=>{let k=1;while(k<rows.length-1&&rows[k][0]<y)k++;const [a,r]=rows[k-1],[b,q]=rows[k];return r+(q-r)*clamp((y-a)/(b-a),0,1)};
-const POUR=[[206,230,236],[146,24,46],[226,146,40],[222,230,214]];
+const POUR=[[206,230,236],[226,146,40],[222,230,214]];
 function cup(id,level){const n=Math.round(clamp(level/.92,0,1)*16);return baked('c'+id+'_'+n+'_'+drinkIndex,()=>{
   const c=CUPS[id],m=mesh(),seed=id*13;
-  if(n){const top=lerp(c.b,c.t,n/16),foam=drinkIndex===2&&n>3?Math.min(2.2,top-c.b):0,wet={c:POUR[drinkIndex],a:drinkIndex?1:.86,j:.12,grain:.06,edge:.1};
+  if(n){const top=lerp(c.b,c.t,n/16),foam=drinkIndex===1&&n>3?Math.min(2.2,top-c.b):0,wet={c:POUR[drinkIndex],a:drinkIndex?1:.86,j:.12,grain:.06,edge:.1};
     const lv=[c.b,...c.rows.map(r=>r[0]).filter(y=>y>c.b+.3&&y<top-foam-.3),top-foam].map(y=>[y,radius(c.rows,y)-.5]);
     turn(m,lv,c.n,i=>i===lv.length?{...wet,c:wet.c.map(v=>Math.min(255,v*1.1+10)),j:.16}:wet,{seed,j:.1});
     if(foam)turn(m,[[top-foam,radius(c.rows,top-foam)-.45],[top,radius(c.rows,top)-.45]],c.n,{c:[244,232,204],j:.16},{seed:seed+1,j:.3})}
   if(c.solid){turn(m,c.rows,c.n,{c:c.solid,f:c.f,j:id===9?.34:.2},{seed,cap:false,j:.26});turn(m,[[0,c.rows[0][1]],[.1,.1]],c.n,{c:c.solid.map(v=>v*.6)},{seed,cap:false,j:0});
     if(!n)turn(m,[[c.h-2.4,radius(c.rows,c.h-2.4)-.4],[c.h-2.3,.1]],c.n,{c:c.solid.map(v=>v*.5),j:.1},{seed,cap:false,j:.1})}
   else{
-    turn(m,c.rows,c.n,k=>id!==5&&k===1?{c:[196,214,214],a:.62,edge:.3}:id===5&&k<5?{c:CLEAR,a:.6,edge:.3}:{c:CLEAR,a:.13,edge:.62,j:.3,grain:.05},{seed,cap:false,j:.2});
-    if(id!==5)turn(m,[[.1,c.rows[0][1]],[.2,.1]],c.n,{c:[176,196,196],a:.6},{seed,cap:false,j:0})}
+    turn(m,c.rows,c.n,k=>k===1?{c:[196,214,214],a:.62,edge:.3}:{c:CLEAR,a:.13,edge:.62,j:.3,grain:.05},{seed,cap:false,j:.2});
+    turn(m,[[.1,c.rows[0][1]],[.2,.1]],c.n,{c:[176,196,196],a:.6},{seed,cap:false,j:0})}
   // 입술 닿는 테두리
   const R=c.rows.at(-1)[1];turn(m,[[c.h-.25,R+.05],[c.h+.1,R+.1],[c.h+.1,R-.55]],c.n,{c:c.solid?c.solid.map(v=>Math.min(255,v*1.12)):[240,247,245],a:c.solid?1:.86,j:.24},{seed,cap:false,j:.2});
   if(c.handle){const p=[[5,11.4],[8.4,11],[9.2,7.4],[8,3.8],[5,3]];for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[d,e]=p[i],q=.75;
@@ -529,21 +512,28 @@ function tableMesh(l,r){
   return m}
 function clayTable(l,r){const a=Math.round(l),b=Math.round(r);return baked('t'+a+'_'+b,()=>bake(tableMesh(a,b)))}
 
-/* 소쿠리, 귤, 얇은 비닐봉지, 박스 간판 */
+/* 소쿠리에 땅콩, 얇은 비닐봉지에 과자랑 마른오징어 */
 const basketArt=()=>baked('basket',()=>{const m=mesh(),red={c:[180,56,42],j:.26,f:(o,c)=>{const a=Math.atan2(o[2],o[0])*7/Math.PI*2;return o[1]>1&&o[1]<5&&Math.abs(a-Math.round(a))<.24&&Math.abs(o[1]*.62-Math.round(o[1]*.62))<.3?[78,20,16]:c}};
   turn(m,[[0,6.6],[5.6,9],[5.9,9.7],[6.6,9.6]],11,red,{cap:false,seed:4,j:.35});turn(m,[[6.6,9.6],[6.4,8.6],[2.4,7],[2.3,.1]],11,{c:[126,34,27],j:.2},{cap:false,seed:4,j:.35});
-  const f=[[-5.1,6.8,.5],[5.1,6.9,.2],[0,6.6,3.4],[.3,10.9,-1]];
-  f.forEach(([x,y,z],i)=>{const R=4+wob(i,3)*.5;turn(m,[[y-R*.86,.7],[y-R*.5,R*.86],[y+R*.12,R],[y+R*.62,R*.7],[y+R*.8,.5]],7,{c:[224,126,36],j:.4,grain:.1},{x,z,seed:i+60,j:.36});
-    turn(m,[[y+R*.78,.6],[y+R*.95,.4]],4,{c:[82,98,42]},{x,z,seed:i,j:.1})});
-  m.push([[-.2,14,1],[3.4,16.8,1],[4.6,13.8,1.6],{c:[92,122,50]}],[[-.2,14,1],[4.6,13.8,1.6],[2.4,13,2.2],{c:[70,96,40]}]);
+  const nut=(x,y,z,a,i)=>{for(const k of [-1,1]){const X=x+Math.cos(a)*k*1.25,Z=z+Math.sin(a)*k*1.25,Y=y+k*wob(i,8)*1.2,R=k>0?1.55:1.75;
+    turn(m,[[Y-R*.8,.4],[Y-R*.2,R],[Y+R*.45,R*.85],[Y+R*.85,.3]],6,{c:i%4===3?[176,120,68]:[208,160,98],j:.46,grain:.2},{x:X,z:Z,seed:i*3+k,j:.3})}};
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2;nut(Math.cos(a)*6.3,6.4+wob(i,1),Math.sin(a)*5.8,a+1.2+wob(i,2),i)}
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.5;nut(Math.cos(a)*3,8.3+wob(i,5),Math.sin(a)*2.8,a+wob(i,6)*3,i+20)}
+  nut(.3,10.1,.4,.4,31);
   return bake(m)});
 const bagArt=()=>baked('bag',()=>{const m=mesh(),film={c:[238,238,230],a:.5,edge:.3,j:.4,grain:.05},strap={...film,a:.72};
-  box(m,-3,6.6,0,8.4,11.5,3.6,-.2,{c:[214,172,92]},.5,3);box(m,3.6,6.2,.6,7,11,3.6,.22,{c:[196,120,92]},.5,8);
+  // 과자 봉지: 위아래가 납작하게 눌린 베개 모양
+  const foil={c:[222,150,42],j:.42,grain:.07,f:([x,y],c)=>{const u=(x+3.6)+(y-11)*.12;return y>18.6||y<3.6?[236,206,130]:Math.abs(y-14.2+u*.35)<1.5?[190,48,34]:u*u+(y-8.6)**2<6?[244,222,160]:c}};
+  const pil=[[2,4.7,.3],[4,4.9,1.6],[10,4.7,2.5],[17,4.9,1.6],[19,5,.3],[20.6,4.9,.2]].map(([y,w,d],k)=>[-1,-.35,.35,1].map((u,i)=>[-3.6-(y-11)*.12+u*w+wob(k,i)*.3,y,-.6+(Math.abs(u)<1?d:0)]));
+  for(let k=1;k<pil.length;k++)for(let i=1;i<4;i++)quad(m,pil[k-1][i-1],pil[k-1][i],pil[k][i],pil[k][i-1],foil,(i+k)&1);
+  // 마른오징어: 세모난 귀, 납작한 몸통, 늘어진 다리
+  const sq={c:[204,142,86],j:.4,grain:.2,f:(o,c)=>hash(Math.floor(o[0]*1.3),Math.floor(o[1]*1.3))>.86?[232,194,146]:c},S=(x,y)=>{const a=-.2,X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);return[4+X,8.4+Y,-1.2+wob(Math.round(x*3+y*7),4)*.8]};
+  m.push([S(0,21),S(-5.9,14.4),S(0,15),sq],[S(0,21),S(5.9,14.4),S(0,15),sq],[S(-5.9,14.4),S(-1.9,13),S(0,15),sq],[S(5.9,14.4),S(1.9,13),S(0,15),sq]);
+  quad(m,S(-2,15),S(2,15),S(2.7,4),S(-2.7,4),sq);for(let i=0;i<5;i++){const x=-2.4+i*1.2;m.push([S(x-.55,4),S(x+.55,4),S(x+wob(i,2)*2,-2.6-wob(i,3)*2),sq])}
   turn(m,[[0,8.2],[3.6,9.4],[8.4,8.9],[12.4,9.3],[14.8,8.5]],10,film,{cap:false,seed:15,j:1.9,sz:.5});
   for(const p of [[[-8,14],[-9.2,19.4],[-7.6,23.6],[-5.2,23.2],[-4,18.6],[-3.6,14]],[[3,14],[5.4,18.4],[8.6,19.8],[11,18.2],[10,15.4],[8.4,13]]])
     for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),u=(d-b)/L*.75,v=(a-c)/L*.75;quad(m,[a-u,b-v,3],[a+u,b+v,3],[c+u,d+v,3],[c-u,d-v,3],strap,i&1)}
   return bake(m)});
-const signArt=()=>baked('sign',()=>bake(box(mesh(),0,0,0,27,9,1.2,.045,{c:[190,142,88],j:.2,f:(o,c)=>Math.floor(o[0]*.9)&1?c:c.map(v=>v*.92)},1,21)));
 // 잔 밑에 깐 종이쪼가리
 const scrapArt=(c,own,s)=>baked('s'+c+own,()=>{const m=mesh(),n=own?8:9,p=Array.from({length:n},(_,i)=>{const a=(i+.5)/n*Math.PI*2,R=own?1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))*6.4:7.2+wob(s+3,i)*2.6;return[Math.cos(a+.2)*R,.2,Math.sin(a+.2)*R*1.25]});
   p.forEach((q,i)=>m.push([q,p[(i+1)%n],[wob(s,1)*3,.3,wob(s,2)*3],{c,j:.3}]));return bake(m)});
@@ -551,22 +541,13 @@ const scrapArt=(c,own,s)=>baked('s'+c+own,()=>{const m=mesh(),n=own?8:9,p=Array.
 function oval(x,y,w,h,color){cx.beginPath();cx.ellipse(x,y,w,h,0,0,Math.PI*2);cx.fillStyle=color;cx.fill()}
 function ink(d,c,w=0){const p=new Path2D(d);if(w){cx.lineWidth=w;cx.strokeStyle=c;cx.stroke(p)}else{cx.fillStyle=c;cx.fill(p)}}
 const shadow=(x,y,w,h,a=.42)=>{oval(x,y,w,h,'rgba(24,8,6,'+a*.5+')');oval(x,y,w*.78,h*.74,'rgba(24,8,6,'+a*.6+')')};
-// 손으로 쓴 상호
-function stamp(x,y,s,color){
-  cx.save();cx.translate(x,y);cx.scale(s,s);
-  ink('M2.6 0v.8 M0 1.8h5.1 M2.5 3a1.55 1.26 0 1 0 .01 0 M6.8 .3v6 M6.8 3h1.7 M1.6 6.9v1.9H7.5 M10.4 1h4.7 M12.75 1Q12.7 4 10 5.6 M12.6 3.3L15 5.3 M16.9 .4v6 M17 3h1.6 M11.6 6.9v1.9h6 M22 1v.8 M19.9 2.7h4.4 M22 4a1.82 1.85 0 1 0 .01 0 M25.5 .5v7.9 M25.5 4.5h2.5 M28 .3v8.6',color,1.02);
-  cx.restore()
-}
 function table3D(){
   const l=-ext*(1-flip),r=TW+ext*flip;
-  $('shuffle').style.opacity=bot.auto||bot.held?0:1; // 따르는 병을 가리지 않게
+  $('shuffle').style.opacity=bot.auto||bot.held||Math.abs(bot.a)>4?0:1; // 따르는 병을 가리지 않게
   oval((l+r)/2,132.6,(r-l)*.5,4.6,'rgba(30,16,12,.16)');oval((l+r)/2,132.4,(r-l)*.43,3.3,'rgba(30,16,12,.2)');
   put(clayTable(l,r),0,109);
   shadow(M(15),105.6,11,3);put(bagArt(),M(14),105);
-  cx.save();cx.translate(M(14)-7,93.6);cx.rotate(-.05);cx.lineCap='round';stamp(0,0,.52,'#b02a1e');cx.restore();
   shadow(M(17)+1,116.4,10.5,3);put(basketArt(),M(17),115.6);
-  put(signArt(),M(46),125.4);
-  cx.save();cx.translate(M(46)-10.6,122);cx.rotate(-.045);cx.lineCap='round';stamp(0,0,.74,'#241a17');cx.restore()
 }
 function cup3D(g,x,y,alpha){
   cx.save();cx.globalAlpha=alpha;
@@ -657,18 +638,14 @@ function glass(g,x,y,look,mark,al=1){
   if(mark)for(let b=-3;b<=3;b++)for(let a=-9;a<=9;a++){const q=a*a/81+b*b/9.5;if(q<=1)P(x+a,y+b,q>.72?col.map(v=>v*.62):col,al)}
   y-=Math.round(g.lift*11);
   if(drinkIndex){
-    const wine=drinkIndex===1,beer=drinkIndex===2,sake=drinkIndex===3;
+    const beer=drinkIndex===1,sake=drinkIndex===2;
     const rim=[232,246,255],shade=[152,190,216],liquid=DRINKS[drinkIndex].liquid;
     const dot=(u,v,c,o=1)=>P(x+u,y-v,c,al*o);
-    const base=wine?5:1,level=base+Math.round(g.lvl*(12-base));
-    if(wine){
-      for(let i=-4;i<=4;i++)dot(i,0,rim,.9);
-      for(let i=1;i<=5;i++){dot(0,i,rim);dot(1,i,shade,.7)}
-    }
+    const base=1,level=base+Math.round(g.lvl*(12-base));
     if(beer)for(let i=3;i<=10;i++)for(let j=6;j<=9;j++)
       if(i===3||i===10||j===9)dot(j,i,rim,.82);
     for(let i=base;i<=13;i++){
-      const w=wine?[2,4,5,6,6,6,6,5,5][i-5]:beer?6:Math.round(3+i*.19);
+      const w=beer?6:Math.round(3+i*.19);
       for(let j=-w;j<=w;j++){
         const wave=g.slosh>.08?Math.round(Math.sin(j*.8+T*13)*g.slosh):0;
         if(Math.abs(j)===w||i===base||i===13)dot(j,i,j>1?shade:rim);
