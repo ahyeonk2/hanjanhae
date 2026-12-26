@@ -37,6 +37,8 @@ function menu () {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: shown ? '숨기기' : '보이기', click: () => show(!shown) },
     { label: '크기', submenu: [['작게', 1.5], ['보통', 2], ['크게', 3]].map(([label, v]) => ({ label, type: 'radio', checked: size === v, click: () => { size = v; send('size', v) } })) },
+    { label: '그래픽 조정', click: () => { show(true); send('gfx') } },
+    { label: '배치 바꾸기', click: () => { show(true); send('layout') } },
     { type: 'separator' },
     { label: '데모', submenu: [
       { label: '지금 한 잔 받기', click: () => { show(true); send('pour') } },
